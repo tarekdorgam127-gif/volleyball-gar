@@ -18,6 +18,35 @@ This repository advances the state of the art through deep error analysis, adapt
   <img src="./outputs/figures/model_pipeline_hero.png" alt="Volleyball GAR Model Pipeline & Visual Inference Showcase" width="100%">
 </p>
 
+---
+
+## Table of Contents (فهرس المحتويات)
+
+- [Visual Showcase & Storyboards](#visual-demonstration--qualitative-showcase)
+- [Benchmark Results & SOTA Comparison](#benchmark-results)
+- [Visual Confusion Matrices](#visual-confusion-matrix--sota-generalization)
+- [Latency & Computational Profile](#latency-and-computational-profile)
+  - [Interactive Latency vs Batched Throughput](#latency-and-computational-profile)
+  - [End-to-End Live Video Pipeline](#end-to-end-live-video-pipeline-raw-video-to-activity)
+- [Model Architecture & Methodology](#architecture-of-baseline-b8)
+- [Deep Error Analysis & Breakthroughs](#deep-error-analysis-the-5-breakthrough-fixes)
+- [Future Research Vision](#future-research-vision)
+- [Repository Structure](#repository-structure--documentation-index)
+- [Quickstart & Reproducibility](#quickstart--reproducibility)
+
+### Comprehensive Technical Dossiers (المستندات التوثيقية التفصيلية):
+
+| Technical Dossier | Direct Link | Key Focus & Contents |
+| :--- | :---: | :--- |
+| **Dataset Reference & EDA** | [📄 `docs/DATASET.md`](./docs/DATASET.md) | 55 videos, 4,830 clips, 1080p resolution fix, geometric bbox statistics, class distributions |
+| **Senior ML Benchmarks & Profiling** | [📄 `docs/BENCHMARKS.md`](./docs/BENCHMARKS.md) | Standardized CUDA benchmarks ($B=1$ vs $B=32$), peak VRAM, unified throughput, 17.1x vectorization speedup |
+| **Project Technical Truth Source** | [📄 `docs/PROJECT_FACTS.md`](./docs/PROJECT_FACTS.md) | Single source of truth, model-to-paper mapping, hardware specifications, class taxonomies |
+| **Experimental Progression Log** | [📄 `docs/EXPERIMENTS.md`](./docs/EXPERIMENTS.md) | Historical progression from B1 to B8, hyperparameters, loss functions, learning rate schedules |
+| **Deep Root Cause Error Analysis** | [📄 `docs/ERROR_ANALYSIS.md`](./docs/ERROR_ANALYSIS.md) | Detailed diagnoses of the 5 fatal bottlenecks and mathematical remedies (soft-gating, skip fusion) |
+| **Next-Generation Research Roadmap** | [📄 `docs/FUTURE_VISION.md`](./docs/FUTURE_VISION.md) | SOTA vision beyond CVPR 2016: End-to-End training, Transformers, Actor-Relation Graphs, Multi-Task loss |
+
+---
+
 ## Visual Demonstration & Qualitative Showcase
 
 ```

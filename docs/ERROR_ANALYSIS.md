@@ -40,6 +40,10 @@ flowchart TD
    Bounded within $[0.35, 0.65]$ to ensure robust net localization even under pan/tilt camera motion.
 - **Empirical Impact:** Eliminated 49 test classification errors on 1080p matches.
 
+<p align="center">
+  <img src="./outputs/figures/spatial_bbox_distribution.png" alt="Spatial Bounding Box Distribution Demonstrating Net Anomaly" width="85%">
+</p>
+
 ---
 
 ## 3. Root Cause 2: Upstream Person Action Classifier Bias & Soft-Gating
@@ -95,3 +99,15 @@ $$\mathbf{R}_{\text{total}} = \left[ \mathbf{R}_{\text{player\_team}},\; \mathbf
 - Vectorized the pooling across $(K, T, D)$ tensor dimensions simultaneously:
   $$\mathbf{L}_{\text{max}} = \max_{k \in \text{Left}} \mathbf{h}_{k, t, :}, \quad \mathbf{L}_{\text{mean}} = \frac{1}{|K_{\text{left}}|} \sum_{k \in \text{Left}} \mathbf{h}_{k, t, :}$$
 - **Empirical Impact:** Pooling duration dropped from **$74.05\text{ ms} \to 4.34\text{ ms}$** (**$17.1\times$ speedup**), bringing total batch latency from $151.39\text{ ms} \to 60.75\text{ ms}$ with **$0.0$** numerical difference.
+
+---
+
+## 7. Visual Impact: Confusion Matrix Transformation
+
+The cumulative effect of these 5 engineering fixes is visually evident when comparing the confusion matrix of Baseline B1 (Initial Static Scene) against Baseline B8 (Final Team-Wise Hierarchical Model):
+
+| Baseline B1: Initial Model (79.81%) | Baseline B8: Final Fixed Model (90.73%) |
+| :---: | :---: |
+| <img src="./outputs/figures/b1_confusion_matrix.png" width="90%"> | <img src="./outputs/figures/b8_confusion_matrix.png" width="90%"> |
+| High off-diagonal confusion between `spike` and `set` | Sharp diagonal concentration with $\ge 91\%$ F1 across attack classes |
+
