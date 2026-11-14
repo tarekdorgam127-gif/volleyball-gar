@@ -14,6 +14,10 @@ This repository advances the state of the art through deep error analysis, adapt
 
 ---
 
+<p align="center">
+  <img src="./outputs/figures/model_pipeline_hero.png" alt="Volleyball GAR Model Pipeline & Visual Inference Showcase" width="100%">
+</p>
+
 ## Visual Demonstration & Qualitative Showcase
 
 ```
@@ -86,6 +90,19 @@ Macro Average         0.9111      0.9114       0.9107       1,337
 Weighted Average      0.9084      0.9073       0.9073       1,337
 ========================================================================
 ```
+
+### Visual Confusion Matrix & SOTA Generalization
+
+<p align="center">
+  <img src="./outputs/figures/b8_confusion_matrix.png" alt="Baseline B8 Final Confusion Matrix (90.73% Test Accuracy)" width="65%">
+</p>
+
+#### Multi-Baseline Confusion Matrix Evolution
+Comparing the diagonal concentration of correct predictions across model generations:
+
+| Baseline B1: Static Scene (79.81%) | Baseline B7: Global BiLSTM (89.45%) | Baseline B8: Team BiLSTM (90.73%) |
+| :---: | :---: | :---: |
+| <img src="./outputs/figures/b1_confusion_matrix.png" width="100%"> | <img src="./outputs/figures/b7_confusion_matrix.png" width="100%"> | <img src="./outputs/figures/b8_confusion_matrix.png" width="100%"> |
 
 ---
 
