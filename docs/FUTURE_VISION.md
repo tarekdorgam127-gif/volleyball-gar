@@ -1,0 +1,99 @@
+# Research Roadmap & Future Vision
+## Beyond CVPR 2016: Next-Generation Group Activity Recognition (GAR)
+
+---
+
+## 1. Context & Architectural Interpretation
+
+With **Baseline B8 reaching 90.73% Test Accuracy and 0.9107 Macro F1**, we have pushed the classic hierarchical temporal framework of Ibrahim et al. (CVPR 2016) to its empirical limit under offline feature extraction protocols.
+
+However, remaining residual errors (~9.27% error rate) stem from three fundamental structural constraints:
+1. **Decoupled Backbone Representation:** Offline ResNet-50 features are frozen; they were optimized for single-player action classification rather than global collective tactics.
+2. **Hard Heuristic Court Splitting:** While our Adaptive Net Boundary effectively handles camera motion, it assumes volleyball dynamics strictly adhere to a binary spatial cut, which fails during complex net crossovers or out-of-system plays.
+3. **Single-Task Optimization:** The temporal network receives no direct feedback on whether it correctly identified the key actor (e.g. the spiker or blocker) versus incidental background players.
+
+Below is our strategic roadmap to surpass 93%+ accuracy and establish a modern, production-grade GAR system.
+
+---
+
+## 2. Vision Pillar 1: End-to-End Joint Deep Training (E2E-GAR)
+
+```mermaid
+flowchart LR
+    A["Raw Video Clips\n(16 Frames @ 720p)"] --> B["Player BBoxes\n(YOLOv8 Tracker)"]
+    B --> C["Backbone CNN / ViT\n(ConvNeXt / Swin-T)\n[Unfrozen Layer 4]"]
+    C --> D["Hierarchical Temporal Module\n(B8 Team-Wise BiLSTM)"]
+    D --> E["Cross-Entropy Loss\n(Backprop all the way to CNN)"]
+    style C fill:#e67e22,stroke:#d35400,stroke-width:2px,color:#fff
+    style D fill:#2ecc71,stroke:#27ae60,stroke-width:2px,color:#fff
+```
+
+### Proposed Mechanism:
+- **Architecture:** Unfreeze the top stage (Layer 4) of ResNet-50 (or substitute with modern ConvNeXt-Tiny or Swin Transformer).
+- **Gradient Flow:** Use gradient checkpointing and mixed-precision (`FP16` / `BF16`) to backpropagate gradients directly from the group activity loss through the temporal pooling layers and back into the visual backbone.
+- **Expected Benefit:** Visual filters adapt specifically to recognize group-level affordances (e.g. ball proximity, player gaze, and joint body orientation toward the net) rather than generic static appearance.
+- **Projected Gain:** **+1.5% to +2.0% Test Accuracy**.
+
+---
+
+## 3. Vision Pillar 2: Actor-Relation Graphs & Spatio-Temporal Transformers
+
+```mermaid
+flowchart TD
+    subgraph Current Approach ["Current B8 (Heuristic Court Splitting)"]
+        P1["Left Team Pool\n(cx < x_net)"]
+        P2["Right Team Pool\n(cx >= x_net)"]
+        P1 & P2 --> Fusion["Concatenation [L, R]"]
+    end
+    
+    subgraph Proposed Vision ["Proposed (Learned Relational Attention)"]
+        N["Player Embeddings\n(K=12 Players)"] --> GAT["Multi-Head Graph Attention (GAT)\nor Spatio-Temporal Transformer"]
+        GAT --> R["Learned Relational Matrix A_ij\n(Who passes to whom?)"]
+        R --> S["Dynamic Key-Actor Gating\n(Setter <-> Spiker Attention)"]
+    end
+```
+
+### Proposed Mechanism:
+- **Graph Attention Networks (GAT) / Actor-Relation Graphs (ARG):** Treat each player $i$ as a graph node. The edge weight $e_{ij}$ represents the tactical interaction between player $i$ and player $j$:
+  $$\alpha_{ij} = \frac{\exp\left(\text{LeakyReLU}\left(\mathbf{a}^T [W\mathbf{h}_i \parallel W\mathbf{h}_j \parallel \Delta \mathbf{s}_{ij}]\right)\right)}{\sum_{k \in \mathcal{N}_i} \exp\left(\text{LeakyReLU}\left(\mathbf{a}^T [W\mathbf{h}_i \parallel W\mathbf{h}_k \parallel \Delta \mathbf{s}_{ik}]\right)\right)}$$
+  where $\Delta \mathbf{s}_{ij} = (\Delta x, \Delta y, \Delta \text{scale})$ encodes relative spatial configuration.
+- **Spatio-Temporal Transformer (GroupFormer):** Alternating Spatial Self-Attention across players in the same frame, followed by Temporal Self-Attention across frames for each player.
+- **Expected Benefit:** Completely eliminates heuristic net boundaries. The model naturally learns that two players close to the net jumping simultaneously represent a spike-and-block interaction.
+- **Projected Gain:** **+1.8% to +2.5% Test Accuracy**.
+
+---
+
+## 4. Vision Pillar 3: Multi-Task Learning with Joint Loss
+
+### Proposed Formulation:
+Instead of treating atomic player actions merely as fixed, noisy inputs, optimize the network jointly on both individual and group objectives:
+$$\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{group}}(\hat{y}_{\text{group}}, y_{\text{group}}) + \lambda_1 \sum_{k=1}^{K} \mathcal{L}_{\text{action}}(\hat{a}_k, a_k) + \lambda_2 \mathcal{L}_{\text{key}}(\hat{w}_k, \mathbb{I}[k = \text{key\_actor}])$$
+where:
+- $\mathcal{L}_{\text{group}}$ is the Cross-Entropy loss for the 8 group activities.
+- $\mathcal{L}_{\text{action}}$ is the Cross-Entropy loss for individual atomic actions of each player.
+- $\mathcal{L}_{\text{key}}$ is a binary focal loss encouraging the network to allocate maximum attention weights to the player actively touching or striking the ball.
+- $\lambda_1 = 0.5, \lambda_2 = 0.2$ are uncertainty-weighted loss coefficients.
+
+### Expected Benefit:
+- Solves the upstream action error propagation permanently.
+- The shared representations are regularized, preventing overfitting on small group activity sample sizes.
+
+---
+
+## 5. Vision Pillar 4: Active Ball Trajectory Tracking & Multimodal Fusion
+
+### Proposed Mechanism:
+- Incorporate a dedicated micro-ball detector (e.g. TrackNetV2) trained on sports ball trajectories.
+- Concatenate the ball coordinates $(x_{\text{ball}}^{(t)}, y_{\text{ball}}^{(t)}, v_{\text{ball}}^{(t)})$ into the scene temporal feature stream.
+- Since volleyball rules dictate that the ball cannot touch the floor, ball velocity vectors provide unambiguous ground-truth cues for `winpoint`, `spike`, and `pass`.
+
+---
+
+## 6. Strategic Summary of Roadmap Targets
+
+| Horizon | Milestone Description | Primary Technology | Expected Test Accuracy |
+| :--- | :--- | :--- | :---: |
+| **Current (Completed)** | **Team-Wise Hierarchical BiLSTM ($T=16$, Soft-Gating)** | **BiLSTM + Adaptive Court Pool** | **90.73%** |
+| **Short-Term (Phase 1)** | Multi-Task Joint Training ($\mathcal{L}_{\text{group}} + \lambda \mathcal{L}_{\text{action}}$) | Shared Backprop + Action Heads | **91.80% - 92.40%** |
+| **Mid-Term (Phase 2)** | Actor-Relation Graphs & Spatio-Temporal Transformers | GAT / Multi-Head Self-Attention | **92.50% - 93.80%** |
+| **Long-Term (Phase 3)** | End-to-End Multimodal Vision + Ball Trajectory Fusion | Swin-T + TrackNetV2 + E2E | **94.00%+** |

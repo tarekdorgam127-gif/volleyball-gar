@@ -213,31 +213,24 @@ class B8TeamHierarchicalModel(nn.Module):
 
         player_team_rep = torch.cat([l_p_vec, r_p_vec], dim=0)  # (2048,)
 
-        # 2. Frame-by-Frame Team-Wise Pooling (t = 1..T) for Scene LSTM
-        frame_reps = []
-        for t in range(T):
-            t_states = person_out[:, t, :]  # (K, p_dim=256)
+        # 2. Frame-by-Frame Team-Wise Pooling (t = 1..T) for Scene LSTM (Vectorized)
+        if left_mask.any():
+            l_states = person_out[left_mask]                    # (K_left, T, p_dim=256)
+            l_max = torch.max(l_states, dim=0)[0]               # (T, 256)
+            l_mean = torch.mean(l_states, dim=0)                # (T, 256)
+            l_vec = torch.cat([l_max, l_mean], dim=-1)          # (T, 512)
+        else:
+            l_vec = torch.zeros(T, p_dim * 2, device=device)
 
-            if left_mask.any():
-                l_states = t_states[left_mask]
-                l_max = torch.max(l_states, dim=0)[0]
-                l_mean = torch.mean(l_states, dim=0)
-                l_vec = torch.cat([l_max, l_mean], dim=0)  # 512
-            else:
-                l_vec = torch.zeros(p_dim * 2, device=device)
+        if right_mask.any():
+            r_states = person_out[right_mask]                  # (K_right, T, p_dim=256)
+            r_max = torch.max(r_states, dim=0)[0]               # (T, 256)
+            r_mean = torch.mean(r_states, dim=0)                # (T, 256)
+            r_vec = torch.cat([r_max, r_mean], dim=-1)          # (T, 512)
+        else:
+            r_vec = torch.zeros(T, p_dim * 2, device=device)
 
-            if right_mask.any():
-                r_states = t_states[right_mask]
-                r_max = torch.max(r_states, dim=0)[0]
-                r_mean = torch.mean(r_states, dim=0)
-                r_vec = torch.cat([r_max, r_mean], dim=0)  # 512
-            else:
-                r_vec = torch.zeros(p_dim * 2, device=device)
-
-            frame_t = torch.cat([l_vec, r_vec], dim=0)      # 1024
-            frame_reps.append(frame_t)
-
-        frame_seq = torch.stack(frame_reps, dim=0).unsqueeze(0)  # (1, T, 1024)
+        frame_seq = torch.cat([l_vec, r_vec], dim=-1).unsqueeze(0)  # (1, T, 1024)
 
         # 3. Scene-Level Temporal LSTM
         norm_s = self.scene_norm(frame_seq)

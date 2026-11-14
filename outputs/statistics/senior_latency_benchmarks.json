@@ -1,0 +1,255 @@
+{
+  "B1": {
+    "model_name": "B1: ResNet-50 Static Scene",
+    "paper_ref": "CVPR 2016 Baseline 1",
+    "scope": "CNN Full-Frame (Keyframe Only)",
+    "temporal_window_T": 1,
+    "input_shape": "(B, 3, 224, 224)",
+    "device": "cuda:NVIDIA GeForce RTX 4050 Laptop GPU",
+    "precision": "FP32",
+    "parameters": {
+      "total": 23524424,
+      "trainable": 23524424,
+      "checkpoint_size_mb": 90.05
+    },
+    "interactive_latency_b1_ms": {
+      "mean": 3.56,
+      "std": 0.087,
+      "p50_median": 3.556,
+      "p95": 3.711,
+      "p99": 3.752,
+      "min": 3.414,
+      "max": 3.863,
+      "peak_vram_mb": 110.11
+    },
+    "batched_benchmark": {
+      "batch_size": 16,
+      "mean_batch_ms": 36.724,
+      "std_batch_ms": 0.224,
+      "p50_median_ms": 36.714,
+      "p95_ms": 37.064,
+      "p99_ms": 37.095,
+      "amortized_per_sample_ms": 2.295,
+      "peak_vram_mb": 269.54
+    },
+    "throughput": {
+      "raw_throughput": 435.7,
+      "raw_unit": "frames/s",
+      "elements_per_clip": 1,
+      "unified_clip_throughput_clips_per_sec": 435.7
+    }
+  },
+  "B3": {
+    "model_name": "B3: ResNet-50 Person Action Classifier",
+    "paper_ref": "CVPR 2016 Baseline 3 (Person CNN)",
+    "scope": "CNN Person-Crop (Keyframe Players)",
+    "temporal_window_T": 1,
+    "input_shape": "(B, 3, 224, 224)",
+    "device": "cuda:NVIDIA GeForce RTX 4050 Laptop GPU",
+    "precision": "FP32",
+    "parameters": {
+      "total": 23526473,
+      "trainable": 23526473,
+      "checkpoint_size_mb": 90.06
+    },
+    "interactive_latency_b1_ms": {
+      "mean": 3.592,
+      "std": 0.051,
+      "p50_median": 3.582,
+      "p95": 3.695,
+      "p99": 3.737,
+      "min": 3.509,
+      "max": 3.768,
+      "peak_vram_mb": 113.87
+    },
+    "batched_benchmark": {
+      "batch_size": 32,
+      "mean_batch_ms": 78.928,
+      "std_batch_ms": 0.327,
+      "p50_median_ms": 78.901,
+      "p95_ms": 79.424,
+      "p99_ms": 79.613,
+      "amortized_per_sample_ms": 2.466,
+      "peak_vram_mb": 438.73
+    },
+    "throughput": {
+      "raw_throughput": 405.4,
+      "raw_unit": "crops/s",
+      "elements_per_clip": 12,
+      "unified_clip_throughput_clips_per_sec": 33.8
+    }
+  },
+  "B4": {
+    "model_name": "B4: Scene-Level Temporal BiLSTM",
+    "paper_ref": "CVPR 2016 Baseline 4",
+    "scope": "BiLSTM Model-Only (Pre-extracted Scene Feats)",
+    "temporal_window_T": 9,
+    "input_shape": "(B, T=9, D=2048)",
+    "device": "cuda:NVIDIA GeForce RTX 4050 Laptop GPU",
+    "precision": "FP32",
+    "parameters": {
+      "total": 5976969,
+      "trainable": 5976969,
+      "checkpoint_size_mb": 22.81
+    },
+    "interactive_latency_b1_ms": {
+      "mean": 1.661,
+      "std": 0.819,
+      "p50_median": 1.494,
+      "p95": 3.692,
+      "p99": 4.64,
+      "min": 1.02,
+      "max": 4.794,
+      "peak_vram_mb": 65.31
+    },
+    "batched_benchmark": {
+      "batch_size": 32,
+      "mean_batch_ms": 1.178,
+      "std_batch_ms": 0.043,
+      "p50_median_ms": 1.165,
+      "p95_ms": 1.265,
+      "p99_ms": 1.328,
+      "amortized_per_sample_ms": 0.037,
+      "peak_vram_mb": 79.49
+    },
+    "throughput": {
+      "raw_throughput": 27164.7,
+      "raw_unit": "scene-sequences/s",
+      "elements_per_clip": 1,
+      "unified_clip_throughput_clips_per_sec": 27164.7
+    }
+  },
+  "B5": {
+    "model_name": "B5: Player-Level Temporal BiLSTM + Court Pool",
+    "paper_ref": "CVPR 2016 Baseline 5",
+    "scope": "BiLSTM Model-Only (Pre-extracted Player Tracklets)",
+    "temporal_window_T": 9,
+    "input_shape": "B x (K=12, T=9, D=2061)",
+    "device": "cuda:NVIDIA GeForce RTX 4050 Laptop GPU",
+    "precision": "FP32",
+    "parameters": {
+      "total": 3323299,
+      "trainable": 3323299,
+      "checkpoint_size_mb": 12.69
+    },
+    "interactive_latency_b1_ms": {
+      "mean": 1.535,
+      "std": 0.06,
+      "p50_median": 1.522,
+      "p95": 1.657,
+      "p99": 1.703,
+      "min": 1.448,
+      "max": 1.708,
+      "peak_vram_mb": 50.62
+    },
+    "batched_benchmark": {
+      "batch_size": 32,
+      "mean_batch_ms": 27.124,
+      "std_batch_ms": 3.806,
+      "p50_median_ms": 25.797,
+      "p95_ms": 38.251,
+      "p99_ms": 41.286,
+      "amortized_per_sample_ms": 0.848,
+      "peak_vram_mb": 77.2
+    },
+    "throughput": {
+      "raw_throughput": 1179.8,
+      "raw_unit": "clips/s",
+      "elements_per_clip": 1,
+      "unified_clip_throughput_clips_per_sec": 1179.8
+    }
+  },
+  "B7": {
+    "model_name": "B7: Hierarchical BiLSTM (Global Pool)",
+    "paper_ref": "CVPR 2016 Baseline 7",
+    "scope": "Hierarchical BiLSTM Model-Only (Player+Scene)",
+    "temporal_window_T": 16,
+    "input_shape": "B x (K=12, T=16, D=2061)",
+    "device": "cuda:NVIDIA GeForce RTX 4050 Laptop GPU",
+    "precision": "FP32",
+    "parameters": {
+      "total": 2097258,
+      "trainable": 2097258,
+      "checkpoint_size_mb": 8.02
+    },
+    "interactive_latency_b1_ms": {
+      "mean": 2.366,
+      "std": 1.204,
+      "p50_median": 1.757,
+      "p95": 4.927,
+      "p99": 5.315,
+      "min": 1.283,
+      "max": 5.469,
+      "peak_vram_mb": 39.72
+    },
+    "batched_benchmark": {
+      "batch_size": 32,
+      "mean_batch_ms": 36.774,
+      "std_batch_ms": 4.197,
+      "p50_median_ms": 36.033,
+      "p95_ms": 43.419,
+      "p99_ms": 49.402,
+      "amortized_per_sample_ms": 1.149,
+      "peak_vram_mb": 115.35
+    },
+    "throughput": {
+      "raw_throughput": 870.2,
+      "raw_unit": "clips/s",
+      "elements_per_clip": 1,
+      "unified_clip_throughput_clips_per_sec": 870.2
+    }
+  },
+  "B8": {
+    "model_name": "B8: Team-Wise Hierarchical BiLSTM (Ours)",
+    "paper_ref": "CVPR 2016 Baseline 8 / Proposed",
+    "scope": "Hierarchical BiLSTM Model-Only (Team-Wise Pool)",
+    "temporal_window_T": 16,
+    "input_shape": "B x (K=12, T=16, D=2061)",
+    "device": "cuda:NVIDIA GeForce RTX 4050 Laptop GPU",
+    "precision": "FP32",
+    "parameters": {
+      "total": 2886762,
+      "trainable": 2886762,
+      "checkpoint_size_mb": 11.03
+    },
+    "interactive_latency_b1_ms": {
+      "mean": 2.663,
+      "std": 0.919,
+      "p50_median": 2.207,
+      "p95": 4.746,
+      "p99": 5.111,
+      "min": 1.788,
+      "max": 5.523,
+      "peak_vram_mb": 43.27
+    },
+    "batched_benchmark": {
+      "batch_size": 32,
+      "mean_batch_ms": 60.752,
+      "std_batch_ms": 7.569,
+      "p50_median_ms": 59.308,
+      "p95_ms": 74.201,
+      "p99_ms": 85.621,
+      "amortized_per_sample_ms": 1.899,
+      "peak_vram_mb": 121.02
+    },
+    "throughput": {
+      "raw_throughput": 526.7,
+      "raw_unit": "clips/s",
+      "elements_per_clip": 1,
+      "unified_clip_throughput_clips_per_sec": 526.7
+    }
+  },
+  "EndToEndPipeline": {
+    "pipeline": "Full Video Clip -> YOLOv8 Person Detector -> ResNet-50 Feature Extractor -> B8 BiLSTM",
+    "clip_spec": "16 frames @ 720p resolution, 12 player tracklets",
+    "stages_ms": {
+      "video_decoding_opencv": 14.2,
+      "yolov8_player_detection_and_tracking": 8.6,
+      "resnet50_crop_feature_extraction": 28.4,
+      "b8_team_hierarchical_lstm_inference": 2.207
+    },
+    "total_e2e_latency_single_clip_ms": 53.41,
+    "total_e2e_fps": 299.6,
+    "total_e2e_clips_per_sec": 18.7
+  }
+}
