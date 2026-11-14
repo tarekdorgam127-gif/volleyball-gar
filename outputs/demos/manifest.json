@@ -1,0 +1,90 @@
+[
+  {
+    "activity": "l-pass",
+    "video_id": "4",
+    "clip_id": "133335",
+    "predicted": "l-pass",
+    "confidence": 0.8707,
+    "is_correct": true,
+    "video_path": "/home/t-dorgam/Documents/volleyball-gar/outputs/demos/videos/l-pass_4_133335.mp4",
+    "storyboard_path": "/home/t-dorgam/Documents/volleyball-gar/outputs/demos/figures/l-pass_4_133335_storyboard.png",
+    "heatmap_path": "/home/t-dorgam/Documents/volleyball-gar/outputs/demos/heatmaps/l-pass_4_133335_attention.png"
+  },
+  {
+    "activity": "r_spike",
+    "video_id": "4",
+    "clip_id": "94540",
+    "predicted": "r_spike",
+    "confidence": 0.936,
+    "is_correct": true,
+    "video_path": "/home/t-dorgam/Documents/volleyball-gar/outputs/demos/videos/r_spike_4_94540.mp4",
+    "storyboard_path": "/home/t-dorgam/Documents/volleyball-gar/outputs/demos/figures/r_spike_4_94540_storyboard.png",
+    "heatmap_path": "/home/t-dorgam/Documents/volleyball-gar/outputs/demos/heatmaps/r_spike_4_94540_attention.png"
+  },
+  {
+    "activity": "r-pass",
+    "video_id": "4",
+    "clip_id": "133475",
+    "predicted": "r-pass",
+    "confidence": 0.5648,
+    "is_correct": true,
+    "video_path": "/home/t-dorgam/Documents/volleyball-gar/outputs/demos/videos/r-pass_4_133475.mp4",
+    "storyboard_path": "/home/t-dorgam/Documents/volleyball-gar/outputs/demos/figures/r-pass_4_133475_storyboard.png",
+    "heatmap_path": "/home/t-dorgam/Documents/volleyball-gar/outputs/demos/heatmaps/r-pass_4_133475_attention.png"
+  },
+  {
+    "activity": "l_set",
+    "video_id": "4",
+    "clip_id": "49115",
+    "predicted": "l_set",
+    "confidence": 0.9284,
+    "is_correct": true,
+    "video_path": "/home/t-dorgam/Documents/volleyball-gar/outputs/demos/videos/l_set_4_49115.mp4",
+    "storyboard_path": "/home/t-dorgam/Documents/volleyball-gar/outputs/demos/figures/l_set_4_49115_storyboard.png",
+    "heatmap_path": "/home/t-dorgam/Documents/volleyball-gar/outputs/demos/heatmaps/l_set_4_49115_attention.png"
+  },
+  {
+    "activity": "r_set",
+    "video_id": "4",
+    "clip_id": "94510",
+    "predicted": "r_set",
+    "confidence": 0.9309,
+    "is_correct": true,
+    "video_path": "/home/t-dorgam/Documents/volleyball-gar/outputs/demos/videos/r_set_4_94510.mp4",
+    "storyboard_path": "/home/t-dorgam/Documents/volleyball-gar/outputs/demos/figures/r_set_4_94510_storyboard.png",
+    "heatmap_path": "/home/t-dorgam/Documents/volleyball-gar/outputs/demos/heatmaps/r_set_4_94510_attention.png"
+  },
+  {
+    "activity": "l-spike",
+    "video_id": "4",
+    "clip_id": "48960",
+    "predicted": "l-spike",
+    "confidence": 0.924,
+    "is_correct": true,
+    "video_path": "/home/t-dorgam/Documents/volleyball-gar/outputs/demos/videos/l-spike_4_48960.mp4",
+    "storyboard_path": "/home/t-dorgam/Documents/volleyball-gar/outputs/demos/figures/l-spike_4_48960_storyboard.png",
+    "heatmap_path": "/home/t-dorgam/Documents/volleyball-gar/outputs/demos/heatmaps/l-spike_4_48960_attention.png"
+  },
+  {
+    "activity": "l_winpoint",
+    "video_id": "4",
+    "clip_id": "37245",
+    "predicted": "r_winpoint",
+    "confidence": 0.6831,
+    "is_correct": false,
+    "video_path": "/home/t-dorgam/Documents/volleyball-gar/outputs/demos/videos/l_winpoint_4_37245.mp4",
+    "storyboard_path": "/home/t-dorgam/Documents/volleyball-gar/outputs/demos/figures/l_winpoint_4_37245_storyboard.png",
+    "heatmap_path": "/home/t-dorgam/Documents/volleyball-gar/outputs/demos/heatmaps/l_winpoint_4_37245_attention.png"
+  },
+  {
+    "activity": "r_winpoint",
+    "video_id": "4",
+    "clip_id": "41445",
+    "predicted": "r_winpoint",
+    "confidence": 0.9122,
+    "is_correct": true,
+    "video_path": "/home/t-dorgam/Documents/volleyball-gar/outputs/demos/videos/r_winpoint_4_41445.mp4",
+    "storyboard_path": "/home/t-dorgam/Documents/volleyball-gar/outputs/demos/figures/r_winpoint_4_41445_storyboard.png",
+    "heatmap_path": "/home/t-dorgam/Documents/volleyball-gar/outputs/demos/heatmaps/r_winpoint_4_41445_attention.png"
+  }
+]

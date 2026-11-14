@@ -1,0 +1,4 @@
+,num_videos,num_clips,num_player_annotations
+train,24,2152,25201
+val,15,1341,15600
+test,16,1337,15526

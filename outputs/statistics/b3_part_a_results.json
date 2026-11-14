@@ -1,0 +1,231 @@
+{
+  "baseline": "B3_Part_A",
+  "description": "Person Action Classifier (ResNet-50) over 9 atomic actions",
+  "best_val_acc": 0.808,
+  "best_epoch": 15,
+  "test_acc": 0.8264,
+  "test_balanced_acc": 0.6592,
+  "confusion_matrix": [
+    [
+      9787,
+      339,
+      278,
+      65,
+      112,
+      33,
+      13,
+      14,
+      14
+    ],
+    [
+      542,
+      776,
+      6,
+      0,
+      7,
+      0,
+      5,
+      5,
+      1
+    ],
+    [
+      468,
+      4,
+      470,
+      0,
+      74,
+      0,
+      7,
+      0,
+      0
+    ],
+    [
+      76,
+      1,
+      0,
+      604,
+      0,
+      4,
+      1,
+      2,
+      3
+    ],
+    [
+      210,
+      25,
+      96,
+      2,
+      272,
+      9,
+      26,
+      4,
+      1
+    ],
+    [
+      32,
+      2,
+      1,
+      4,
+      5,
+      313,
+      1,
+      7,
+      3
+    ],
+    [
+      26,
+      8,
+      3,
+      0,
+      19,
+      1,
+      316,
+      0,
+      0
+    ],
+    [
+      27,
+      4,
+      0,
+      8,
+      2,
+      17,
+      0,
+      277,
+      5
+    ],
+    [
+      38,
+      4,
+      0,
+      8,
+      0,
+      7,
+      0,
+      17,
+      15
+    ]
+  ],
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.1653,
+      "train_acc": 0.7118,
+      "val_loss": 0.9068,
+      "val_acc": 0.73,
+      "lr_head": 0.0005
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.7824,
+      "train_acc": 0.7756,
+      "val_loss": 0.787,
+      "val_acc": 0.7635,
+      "lr_head": 0.0005
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.6371,
+      "train_acc": 0.8049,
+      "val_loss": 0.7696,
+      "val_acc": 0.7487,
+      "lr_head": 0.0005
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.5331,
+      "train_acc": 0.8283,
+      "val_loss": 0.8457,
+      "val_acc": 0.7426,
+      "lr_head": 0.0005
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.4585,
+      "train_acc": 0.846,
+      "val_loss": 0.8364,
+      "val_acc": 0.7503,
+      "lr_head": 0.00025
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.3144,
+      "train_acc": 0.8888,
+      "val_loss": 0.9219,
+      "val_acc": 0.7924,
+      "lr_head": 0.00025
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.2358,
+      "train_acc": 0.9136,
+      "val_loss": 1.0703,
+      "val_acc": 0.7998,
+      "lr_head": 0.00025
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.1938,
+      "train_acc": 0.9309,
+      "val_loss": 1.1409,
+      "val_acc": 0.7978,
+      "lr_head": 0.00025
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.1566,
+      "train_acc": 0.9461,
+      "val_loss": 1.3482,
+      "val_acc": 0.7988,
+      "lr_head": 0.00025
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.1362,
+      "train_acc": 0.9531,
+      "val_loss": 1.4113,
+      "val_acc": 0.8062,
+      "lr_head": 0.00025
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.1153,
+      "train_acc": 0.9606,
+      "val_loss": 1.5587,
+      "val_acc": 0.8022,
+      "lr_head": 0.00025
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.1037,
+      "train_acc": 0.9659,
+      "val_loss": 1.6309,
+      "val_acc": 0.8049,
+      "lr_head": 0.00025
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.0925,
+      "train_acc": 0.9708,
+      "val_loss": 1.7662,
+      "val_acc": 0.796,
+      "lr_head": 0.000125
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.065,
+      "train_acc": 0.9794,
+      "val_loss": 2.0257,
+      "val_acc": 0.8072,
+      "lr_head": 0.000125
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.043,
+      "train_acc": 0.9866,
+      "val_loss": 2.1437,
+      "val_acc": 0.808,
+      "lr_head": 0.000125
+    }
+  ]
+}

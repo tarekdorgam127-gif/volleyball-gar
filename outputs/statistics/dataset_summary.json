@@ -1,0 +1,67 @@
+{
+  "dataset_name": "Volleyball Group Activity Dataset",
+  "total_videos": 55,
+  "total_clips": 4830,
+  "total_player_bounding_boxes": 56327,
+  "frames_per_clip_raw": 41,
+  "frames_tracked_per_clip": 20,
+  "resolution": {
+    "width": 1280,
+    "height": 720,
+    "aspect_ratio": "16:9"
+  },
+  "group_activities_count": 8,
+  "group_activities": [
+    "r_winpoint",
+    "l_winpoint",
+    "r-pass",
+    "r_set",
+    "l-pass",
+    "l-spike",
+    "r_spike",
+    "l_set"
+  ],
+  "individual_actions_count": 9,
+  "individual_actions": [
+    "falling",
+    "standing",
+    "jumping",
+    "moving",
+    "digging",
+    "setting",
+    "blocking",
+    "waiting",
+    "spiking"
+  ],
+  "split_counts": {
+    "train": 2152,
+    "val": 1341,
+    "test": 1337
+  },
+  "tracking_coverage_pct": 100.0,
+  "detections_coverage_pct": 100.0,
+  "player_count_stats": {
+    "min": 7,
+    "max": 12,
+    "mean": 11.66,
+    "median": 12
+  },
+  "bbox_stats": {
+    "width": {
+      "mean": 58.1,
+      "std": 20.3,
+      "min": 6,
+      "max": 221
+    },
+    "height": {
+      "mean": 125.9,
+      "std": 30.8,
+      "min": 21,
+      "max": 323
+    },
+    "aspect_ratio_w_over_h": {
+      "mean": 0.48,
+      "median": 0.44
+    }
+  }
+}

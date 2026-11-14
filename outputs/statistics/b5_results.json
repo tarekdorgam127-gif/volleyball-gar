@@ -1,0 +1,313 @@
+{
+  "baseline": "B5",
+  "model": "Player Temporal LSTM with Court-Aware Spatial Pooling",
+  "description": "Temporal modeling on player crops tracklets (T=9 frames) with Court-Aware Left/Right split pooling",
+  "num_frames": 9,
+  "best_epoch": 10,
+  "best_val_acc": 0.821,
+  "test_acc": 0.8482,
+  "b1_test_acc": 0.7981,
+  "b3_test_acc": 0.8347,
+  "b4_test_acc": 0.8265,
+  "delta_vs_b1": 0.0501,
+  "delta_vs_b3": 0.0135,
+  "delta_vs_b4": 0.0217,
+  "metrics": {
+    "per_class": {
+      "r_set": {
+        "precision": 0.8407,
+        "recall": 0.7969,
+        "f1": 0.8182,
+        "support": 192
+      },
+      "r_spike": {
+        "precision": 0.8378,
+        "recall": 0.896,
+        "f1": 0.8659,
+        "support": 173
+      },
+      "r-pass": {
+        "precision": 0.7703,
+        "recall": 0.8143,
+        "f1": 0.7917,
+        "support": 210
+      },
+      "r_winpoint": {
+        "precision": 0.8511,
+        "recall": 0.9195,
+        "f1": 0.884,
+        "support": 87
+      },
+      "l_set": {
+        "precision": 0.8817,
+        "recall": 0.8869,
+        "f1": 0.8843,
+        "support": 168
+      },
+      "l-spike": {
+        "precision": 0.887,
+        "recall": 0.8771,
+        "f1": 0.882,
+        "support": 179
+      },
+      "l-pass": {
+        "precision": 0.8558,
+        "recall": 0.7876,
+        "f1": 0.8203,
+        "support": 226
+      },
+      "l_winpoint": {
+        "precision": 0.91,
+        "recall": 0.8922,
+        "f1": 0.901,
+        "support": 102
+      }
+    },
+    "macro_precision": 0.8543,
+    "macro_recall": 0.8588,
+    "macro_f1": 0.8559,
+    "weighted_precision": 0.8491,
+    "weighted_recall": 0.8482,
+    "weighted_f1": 0.848
+  },
+  "confusion_matrix": [
+    [
+      153,
+      10,
+      18,
+      3,
+      1,
+      2,
+      4,
+      1
+    ],
+    [
+      9,
+      155,
+      1,
+      1,
+      0,
+      4,
+      3,
+      0
+    ],
+    [
+      14,
+      3,
+      171,
+      3,
+      0,
+      4,
+      14,
+      1
+    ],
+    [
+      0,
+      0,
+      1,
+      80,
+      0,
+      0,
+      0,
+      6
+    ],
+    [
+      4,
+      1,
+      3,
+      0,
+      149,
+      7,
+      4,
+      0
+    ],
+    [
+      1,
+      10,
+      4,
+      0,
+      4,
+      157,
+      3,
+      0
+    ],
+    [
+      1,
+      6,
+      21,
+      2,
+      14,
+      3,
+      178,
+      1
+    ],
+    [
+      0,
+      0,
+      3,
+      5,
+      1,
+      0,
+      2,
+      91
+    ]
+  ],
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.37208,
+      "train_acc": 0.60548,
+      "val_loss": 1.10111,
+      "val_acc": 0.71887,
+      "lr": 0.0009972636867364526
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.01353,
+      "train_acc": 0.78485,
+      "val_loss": 1.12969,
+      "val_acc": 0.72483,
+      "lr": 0.000989084726566536
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.93671,
+      "train_acc": 0.81784,
+      "val_loss": 1.00211,
+      "val_acc": 0.77703,
+      "lr": 0.0009755527298894295
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.88217,
+      "train_acc": 0.84991,
+      "val_loss": 0.98651,
+      "val_acc": 0.78598,
+      "lr": 0.0009568159560924792
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.81926,
+      "train_acc": 0.87965,
+      "val_loss": 0.96134,
+      "val_acc": 0.80164,
+      "lr": 0.0009330796891903274
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.79015,
+      "train_acc": 0.88987,
+      "val_loss": 0.9881,
+      "val_acc": 0.78449,
+      "lr": 0.0009046039886902865
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.74754,
+      "train_acc": 0.91961,
+      "val_loss": 0.95019,
+      "val_acc": 0.79866,
+      "lr": 0.0008717008403259585
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.73112,
+      "train_acc": 0.92565,
+      "val_loss": 0.96844,
+      "val_acc": 0.80537,
+      "lr": 0.0008347307378762498
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.69145,
+      "train_acc": 0.94191,
+      "val_loss": 0.93357,
+      "val_acc": 0.81059,
+      "lr": 0.0007940987335200904
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.67479,
+      "train_acc": 0.95214,
+      "val_loss": 0.91684,
+      "val_acc": 0.82103,
+      "lr": 0.00075025
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.63762,
+      "train_acc": 0.9684,
+      "val_loss": 0.92703,
+      "val_acc": 0.80686,
+      "lr": 0.0007036649532163624
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.62328,
+      "train_acc": 0.97537,
+      "val_loss": 0.96843,
+      "val_acc": 0.80313,
+      "lr": 0.0006548539886902864
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.61703,
+      "train_acc": 0.97351,
+      "val_loss": 0.92579,
+      "val_acc": 0.81432,
+      "lr": 0.0006043518895634709
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.5955,
+      "train_acc": 0.98513,
+      "val_loss": 0.94229,
+      "val_acc": 0.81133,
+      "lr": 0.0005527119674021931
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.59064,
+      "train_acc": 0.98978,
+      "val_loss": 0.94605,
+      "val_acc": 0.81805,
+      "lr": 0.0005005000000000002
+    },
+    {
+      "epoch": 16,
+      "train_loss": 0.57883,
+      "train_acc": 0.99117,
+      "val_loss": 0.93338,
+      "val_acc": 0.80984,
+      "lr": 0.00044828803259780724
+    },
+    {
+      "epoch": 17,
+      "train_loss": 0.57045,
+      "train_acc": 0.99071,
+      "val_loss": 0.92928,
+      "val_acc": 0.8173,
+      "lr": 0.0003966481104365292
+    }
+  ],
+  "cfg": {
+    "num_classes": 8,
+    "num_frames": 9,
+    "in_dim": 2061,
+    "lstm_hidden": 128,
+    "dropout": 0.5,
+    "batch_size": 32,
+    "epochs": 30,
+    "lr": 0.001,
+    "weight_decay": 0.01,
+    "label_smoothing": 0.1,
+    "eta_min": 1e-06,
+    "grad_clip": 1.0,
+    "patience": 7,
+    "seed": 42,
+    "checkpoint_dir": "checkpoints",
+    "checkpoint_name": "b5_player_lstm_best.pth",
+    "figures_dir": "outputs/figures",
+    "stats_dir": "outputs/statistics"
+  }
+}

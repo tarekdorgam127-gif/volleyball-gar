@@ -1,0 +1,101 @@
+{
+  "baseline": "B3_CourtAware",
+  "description": "Court-Aware (Left vs Right) Hybrid Pooling + Action Probabilities + L2 Normalization",
+  "best_val_acc": 0.8069,
+  "test_acc": 0.8347,
+  "previous_b3_test_acc": 0.6978,
+  "delta_vs_previous_b3": 0.1369,
+  "b1_test_acc": 0.7981,
+  "per_class_accuracy": {
+    "r_set": 0.724,
+    "r_spike": 0.8728,
+    "r-pass": 0.8333,
+    "r_winpoint": 0.8736,
+    "l_set": 0.8512,
+    "l-spike": 0.9106,
+    "l-pass": 0.7788,
+    "l_winpoint": 0.9118
+  },
+  "confusion_matrix": [
+    [
+      139,
+      11,
+      25,
+      3,
+      3,
+      2,
+      8,
+      1
+    ],
+    [
+      6,
+      151,
+      6,
+      2,
+      1,
+      1,
+      6,
+      0
+    ],
+    [
+      13,
+      5,
+      175,
+      0,
+      0,
+      4,
+      6,
+      7
+    ],
+    [
+      0,
+      1,
+      1,
+      76,
+      1,
+      0,
+      2,
+      6
+    ],
+    [
+      1,
+      0,
+      3,
+      0,
+      143,
+      5,
+      14,
+      2
+    ],
+    [
+      1,
+      0,
+      2,
+      0,
+      7,
+      163,
+      6,
+      0
+    ],
+    [
+      0,
+      12,
+      8,
+      5,
+      16,
+      8,
+      176,
+      1
+    ],
+    [
+      0,
+      0,
+      1,
+      5,
+      2,
+      0,
+      1,
+      93
+    ]
+  ]
+}
