@@ -20,7 +20,7 @@ This repository advances the state of the art through deep error analysis, adapt
 
 ---
 
-## Table of Contents (فهرس المحتويات)
+## Table of Contents  
 
 - [Visual Showcase & Storyboards](#visual-demonstration--qualitative-showcase)
 - [Benchmark Results & SOTA Comparison](#benchmark-results)
@@ -34,12 +34,12 @@ This repository advances the state of the art through deep error analysis, adapt
 - [Repository Structure](#repository-structure--documentation-index)
 - [Quickstart & Reproducibility](#quickstart--reproducibility)
 
-### Comprehensive Technical Dossiers (المستندات التوثيقية التفصيلية):
+### Comprehensive Technical Dossiers  :
 
 | Technical Dossier | Direct Link | Key Focus & Contents |
 | :--- | :---: | :--- |
 | **Dataset Reference & EDA** | [📄 `docs/DATASET.md`](./docs/DATASET.md) | 55 videos, 4,830 clips, 1080p resolution fix, geometric bbox statistics, class distributions |
-| **Senior ML Benchmarks & Profiling** | [📄 `docs/BENCHMARKS.md`](./docs/BENCHMARKS.md) | Standardized CUDA benchmarks ($B=1$ vs $B=32$), peak VRAM, unified throughput, 17.1x vectorization speedup |
+| **ML Benchmarks & Profiling** | [📄 `docs/BENCHMARKS.md`](./docs/BENCHMARKS.md) | Standardized CUDA benchmarks ($B=1$ vs $B=32$), peak VRAM, unified throughput, 17.1x vectorization speedup |
 | **Project Technical Truth Source** | [📄 `docs/PROJECT_FACTS.md`](./docs/PROJECT_FACTS.md) | Single source of truth, model-to-paper mapping, hardware specifications, class taxonomies |
 | **Experimental Progression Log** | [📄 `docs/EXPERIMENTS.md`](./docs/EXPERIMENTS.md) | Historical progression from B1 to B8, hyperparameters, loss functions, learning rate schedules |
 | **Deep Root Cause Error Analysis** | [📄 `docs/ERROR_ANALYSIS.md`](./docs/ERROR_ANALYSIS.md) | Detailed diagnoses of the 5 fatal bottlenecks and mathematical remedies (soft-gating, skip fusion) |
