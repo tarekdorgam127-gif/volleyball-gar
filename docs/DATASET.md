@@ -57,7 +57,7 @@ To ensure strict zero-leakage evaluation, clips from the same match video never 
 The target group activities represent collective tactical events in volleyball. Distribution across the dataset shows balanced bilateral symmetry:
 
 <p align="center">
-  <img src="./outputs/figures/group_activity_dist.png" alt="Group Activity Distribution" width="85%">
+  <img src="../outputs/figures/group_activity_dist.png" alt="Group Activity Distribution" width="85%">
 </p>
 
 | Class Name | Train Clips | Val Clips | Test Clips | Total Clips | Dataset Share | Tactical Description |
@@ -79,7 +79,7 @@ The target group activities represent collective tactical events in volleyball. 
 Atomic actions are annotated per player on keyframes. Unlike group activities, atomic actions exhibit severe real-world class imbalance:
 
 <p align="center">
-  <img src="./outputs/figures/individual_action_dist.png" alt="Individual Player Action Distribution" width="85%">
+  <img src="../outputs/figures/individual_action_dist.png" alt="Individual Player Action Distribution" width="85%">
 </p>
 
 | Action Class | Total Instances | Percentage | Imbalance Ratio vs Majority | Primary Tactical Role |
@@ -105,7 +105,7 @@ Atomic actions are annotated per player on keyframes. Unlike group activities, a
 The relationship between individual actions and collective activities shows high correlation along tactical lines:
 
 <p align="center">
-  <img src="./outputs/figures/activity_action_heatmap.png" alt="Activity vs Action Co-occurrence Heatmap" width="85%">
+  <img src="../outputs/figures/activity_action_heatmap.png" alt="Activity vs Action Co-occurrence Heatmap" width="85%">
 </p>
 
 - In `r_spike` and `l-spike`, the frequency of `spiking` on the attacking side strongly coincides with `blocking` on the opposing net side.
@@ -123,7 +123,7 @@ A crucial discovery from our deep error analysis is that the 55 match videos are
 | **Full HD 1080p** | 8 videos | `['2', '37', '38', '39', '40', '41', '44', '45']` | 16:9 | $x \approx 960\text{ px}$ | **$0.75$ (Distorted)** | Left team pooled into Right |
 
 <p align="center">
-  <img src="./outputs/figures/spatial_bbox_distribution.png" alt="Spatial Bounding Box Distribution on Court" width="85%">
+  <img src="../outputs/figures/spatial_bbox_distribution.png" alt="Spatial Bounding Box Distribution on Court" width="85%">
 </p>
 
 ### The Resolution Correction Formula:

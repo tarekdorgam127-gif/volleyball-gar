@@ -41,7 +41,7 @@ flowchart TD
 - **Empirical Impact:** Eliminated 49 test classification errors on 1080p matches.
 
 <p align="center">
-  <img src="./outputs/figures/spatial_bbox_distribution.png" alt="Spatial Bounding Box Distribution Demonstrating Net Anomaly" width="85%">
+  <img src="../outputs/figures/spatial_bbox_distribution.png" alt="Spatial Bounding Box Distribution Demonstrating Net Anomaly" width="85%">
 </p>
 
 ---
@@ -108,6 +108,6 @@ The cumulative effect of these 5 engineering fixes is visually evident when comp
 
 | Baseline B1: Initial Model (79.81%) | Baseline B8: Final Fixed Model (90.73%) |
 | :---: | :---: |
-| <img src="./outputs/figures/b1_confusion_matrix.png" width="90%"> | <img src="./outputs/figures/b8_confusion_matrix.png" width="90%"> |
+| <img src="../outputs/figures/b1_confusion_matrix.png" width="90%"> | <img src="../outputs/figures/b8_confusion_matrix.png" width="90%"> |
 | High off-diagonal confusion between `spike` and `set` | Sharp diagonal concentration with $\ge 91\%$ F1 across attack classes |
 

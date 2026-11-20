@@ -15,7 +15,7 @@ This repository advances the state of the art through deep error analysis, adapt
 ---
 
 <p align="center">
-  <img src="./outputs/figures/model_pipeline_hero.png" alt="Volleyball GAR Model Pipeline & Visual Inference Showcase" width="100%">
+  <img src="../outputs/figures/model_pipeline_hero.png" alt="Volleyball GAR Model Pipeline & Visual Inference Showcase" width="100%">
 </p>
 
 ---
@@ -66,14 +66,14 @@ Our model dynamically computes spatio-temporal attention across all 12 players o
 
 | Collective Activity | Temporal Storyboard (16 Frames) | Player Attention Heatmap (Key Actor) | Annotated Video Demo |
 | :--- | :---: | :---: | :---: |
-| **Right Spike (`r_spike`)** | [View Storyboard](./outputs/demos/figures/r_spike_4_94540_storyboard.png) | [View Attention](./outputs/demos/heatmaps/r_spike_4_94540_attention.png) | [Watch MP4 (93.6% Conf)](./outputs/demos/videos/r_spike_4_94540.mp4) |
-| **Left Spike (`l-spike`)** | [View Storyboard](./outputs/demos/figures/l-spike_4_48960_storyboard.png) | [View Attention](./outputs/demos/heatmaps/l-spike_4_48960_attention.png) | [Watch MP4 (92.4% Conf)](./outputs/demos/videos/l-spike_4_48960.mp4) |
-| **Right Set (`r_set`)** | [View Storyboard](./outputs/demos/figures/r_set_4_94510_storyboard.png) | [View Attention](./outputs/demos/heatmaps/r_set_4_94510_attention.png) | [Watch MP4 (93.1% Conf)](./outputs/demos/videos/r_set_4_94510.mp4) |
-| **Left Set (`l_set`)** | [View Storyboard](./outputs/demos/figures/l_set_4_49115_storyboard.png) | [View Attention](./outputs/demos/heatmaps/l_set_4_49115_attention.png) | [Watch MP4 (92.8% Conf)](./outputs/demos/videos/l_set_4_49115.mp4) |
-| **Right Pass (`r-pass`)** | [View Storyboard](./outputs/demos/figures/r-pass_4_133475_storyboard.png) | [View Attention](./outputs/demos/heatmaps/r-pass_4_133475_attention.png) | [Watch MP4 (56.5% Conf)](./outputs/demos/videos/r-pass_4_133475.mp4) |
-| **Left Pass (`l-pass`)** | [View Storyboard](./outputs/demos/figures/l-pass_4_133335_storyboard.png) | [View Attention](./outputs/demos/heatmaps/l-pass_4_133335_attention.png) | [Watch MP4 (87.1% Conf)](./outputs/demos/videos/l-pass_4_133335.mp4) |
-| **Right Winpoint (`r_winpoint`)** | [View Storyboard](./outputs/demos/figures/r_winpoint_4_41445_storyboard.png) | [View Attention](./outputs/demos/heatmaps/r_winpoint_4_41445_attention.png) | [Watch MP4 (91.2% Conf)](./outputs/demos/videos/r_winpoint_4_41445.mp4) |
-| **Left Winpoint (`l_winpoint`)** | [View Storyboard](./outputs/demos/figures/l_winpoint_4_37245_storyboard.png) | [View Attention](./outputs/demos/heatmaps/l_winpoint_4_37245_attention.png) | [Watch MP4 (68.3% Conf)](./outputs/demos/videos/l_winpoint_4_37245.mp4) |
+| **Right Spike (`r_spike`)** | [View Storyboard](../outputs/demos/figures/r_spike_4_94540_storyboard.png) | [View Attention](../outputs/demos/heatmaps/r_spike_4_94540_attention.png) | [Watch MP4 (93.6% Conf)](../outputs/demos/videos/r_spike_4_94540.mp4) |
+| **Left Spike (`l-spike`)** | [View Storyboard](../outputs/demos/figures/l-spike_4_48960_storyboard.png) | [View Attention](../outputs/demos/heatmaps/l-spike_4_48960_attention.png) | [Watch MP4 (92.4% Conf)](../outputs/demos/videos/l-spike_4_48960.mp4) |
+| **Right Set (`r_set`)** | [View Storyboard](../outputs/demos/figures/r_set_4_94510_storyboard.png) | [View Attention](../outputs/demos/heatmaps/r_set_4_94510_attention.png) | [Watch MP4 (93.1% Conf)](../outputs/demos/videos/r_set_4_94510.mp4) |
+| **Left Set (`l_set`)** | [View Storyboard](../outputs/demos/figures/l_set_4_49115_storyboard.png) | [View Attention](../outputs/demos/heatmaps/l_set_4_49115_attention.png) | [Watch MP4 (92.8% Conf)](../outputs/demos/videos/l_set_4_49115.mp4) |
+| **Right Pass (`r-pass`)** | [View Storyboard](../outputs/demos/figures/r-pass_4_133475_storyboard.png) | [View Attention](../outputs/demos/heatmaps/r-pass_4_133475_attention.png) | [Watch MP4 (56.5% Conf)](../outputs/demos/videos/r-pass_4_133475.mp4) |
+| **Left Pass (`l-pass`)** | [View Storyboard](../outputs/demos/figures/l-pass_4_133335_storyboard.png) | [View Attention](../outputs/demos/heatmaps/l-pass_4_133335_attention.png) | [Watch MP4 (87.1% Conf)](../outputs/demos/videos/l-pass_4_133335.mp4) |
+| **Right Winpoint (`r_winpoint`)** | [View Storyboard](../outputs/demos/figures/r_winpoint_4_41445_storyboard.png) | [View Attention](../outputs/demos/heatmaps/r_winpoint_4_41445_attention.png) | [Watch MP4 (91.2% Conf)](../outputs/demos/videos/r_winpoint_4_41445.mp4) |
+| **Left Winpoint (`l_winpoint`)** | [View Storyboard](../outputs/demos/figures/l_winpoint_4_37245_storyboard.png) | [View Attention](../outputs/demos/heatmaps/l_winpoint_4_37245_attention.png) | [Watch MP4 (68.3% Conf)](../outputs/demos/videos/l_winpoint_4_37245.mp4) |
 
 ---
 
@@ -123,7 +123,7 @@ Weighted Average      0.9084      0.9073       0.9073       1,337
 ### Visual Confusion Matrix & SOTA Generalization
 
 <p align="center">
-  <img src="./outputs/figures/b8_confusion_matrix.png" alt="Baseline B8 Final Confusion Matrix (90.73% Test Accuracy)" width="65%">
+  <img src="../outputs/figures/b8_confusion_matrix.png" alt="Baseline B8 Final Confusion Matrix (90.73% Test Accuracy)" width="65%">
 </p>
 
 #### Multi-Baseline Confusion Matrix Evolution
@@ -131,7 +131,7 @@ Comparing the diagonal concentration of correct predictions across model generat
 
 | Baseline B1: Static Scene (79.81%) | Baseline B7: Global BiLSTM (89.45%) | Baseline B8: Team BiLSTM (90.73%) |
 | :---: | :---: | :---: |
-| <img src="./outputs/figures/b1_confusion_matrix.png" width="100%"> | <img src="./outputs/figures/b7_confusion_matrix.png" width="100%"> | <img src="./outputs/figures/b8_confusion_matrix.png" width="100%"> |
+| <img src="../outputs/figures/b1_confusion_matrix.png" width="100%"> | <img src="../outputs/figures/b7_confusion_matrix.png" width="100%"> | <img src="../outputs/figures/b8_confusion_matrix.png" width="100%"> |
 
 ---
 
