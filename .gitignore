@@ -22,3 +22,6 @@ models/*.pt
 .DS_Store
 .vscode/
 .idea/
+
+# Personal ownership & private interview guides (local only, do not track)
+docs/ownership/
