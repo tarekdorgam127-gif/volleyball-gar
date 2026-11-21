@@ -15,7 +15,7 @@ This repository advances the state of the art through deep error analysis, adapt
 ---
 
 <p align="center">
-  <img src="./outputs/صوره%20الواجهه.jpeg" alt="Volleyball Group Activity Recognition Architecture & Cover" width="100%">
+  <img src="./outputs/figures/hero_cover.jpeg" alt="صورة الواجهة - Volleyball Group Activity Recognition" width="100%">
 </p>
 
 ---
