@@ -15,8 +15,28 @@ This repository advances the state of the art through deep error analysis, adapt
 ---
 
 <p align="center">
-  <img src="./outputs/figures/model_pipeline_hero.png" alt="Volleyball GAR Model Pipeline & Visual Inference Showcase" width="100%">
+  <img src="./outputs/صوره%20الواجهه.jpeg" alt="Volleyball Group Activity Recognition Architecture & Cover" width="100%">
 </p>
+
+---
+
+### End-to-End Hierarchical Inference Demonstration (Full Attack Sequence)
+
+<p align="center">
+  <img src="./outputs/demos/figures/r_spike_full_rally_demo.gif" alt="Hierarchical BiLSTM Spike Recognition Rally Demo" width="100%">
+</p>
+<p align="center">
+  <em>Live End-to-End Inference: Full Spike Attack Rally from Approach Run & Jump to Apex Strike & Block Defense (6.0s Rally @ 10 FPS | Latency: 2.21 ms | Confidence: 93.60%)</em><br>
+  <a href="./outputs/demos/videos/r_spike_full_rally_hierarchical.mp4">📥 <strong>Download High-Definition Video (MP4)</strong></a>
+</p>
+
+#### Multi-Stage Hierarchical Reasoning Breakdown
+1. **Stage 1 — Person-Level Temporal Dynamics (LSTM 1):**
+   Twelve parallel Bidirectional LSTMs track each individual player's posture, velocity, and action evolution across time ($h_i^{(t)} = \text{BiLSTM}(x_i^{(t)})$). As shown in the HUD above, Player #0 transitions from *moving (approach run)* to *jumping (takeoff)*, while Player #8 executes an assist *setting* motion and opponent defenders react.
+2. **Stage 2 — Court-Aware Spatial Aggregation (LSTM 2):**
+   The scene is dynamically partitioned at the net boundary ($x = 0.52$). Max-pooling computes team-level feature representations ($Z_{\text{left}}$ for Defending Team and $Z_{\text{right}}$ for Attacking Team) before feeding a high-level Scene BiLSTM that models team-versus-team tactical interactions and the apex strike against the two-man block.
+3. **Stage 3 — Attention Attribution & Final Decision:**
+   Soft-gated attention computes importance weights across all 12 actors. The model attributes **42.1% attention weight** to the right-wing spiker (Player #0) at the moment of ball contact, perfectly classifying the collective event as **`r_spike` (Right Spike)** with **93.60% confidence** and zero match leakage.
 
 ---
 
