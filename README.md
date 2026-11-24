@@ -15,7 +15,7 @@ This repository advances the state of the art through deep error analysis, adapt
 ---
 
 <p align="center">
-  <img src="./outputs/figures/hero_cover.jpeg" alt="صورة الواجهة - Volleyball Group Activity Recognition" width="100%">
+  <img src="./outputs/figures/model_pipeline_paper_style.png" alt="Hierarchical Deep Spatio-Temporal Model for Volleyball Group Activity Recognition (Paper-Style Architecture Pipeline)" width="100%">
 </p>
 
 ---
@@ -120,6 +120,19 @@ flowchart LR
     style B8 fill:#27ae60,stroke:#1e8449,stroke-width:3px,color:#fff
     style B7 fill:#2980b9,stroke:#1f618d,stroke-width:2px,color:#fff
 ```
+
+### Architectural Evolution Cards (Baselines B1 through B8)
+
+Detailed structural diagrams illustrating the mathematical and engineering progression from single-frame CNNs to hierarchical court-aware architectures:
+
+| Baseline Model | Accuracy & F1 | Architectural Strategy & Key Bottleneck Addressed | Architecture Card |
+| :--- | :---: | :--- | :---: |
+| **B1: Static Full Scene** | 79.81% / 0.7981 | Raw scene frame $\to$ ResNet-50 GAP $\to$ Linear Softmax | [View Diagram](./outputs/figures/arch_b1_static_scene.png) |
+| **B3: Person Crops + Court Pool** | 83.47% / 0.8351 | 12 Player Crops $\to$ 12x ResNet-50 $\to$ Net Boundary Max-Pool | [View Diagram](./outputs/figures/arch_b3_court_crops.png) |
+| **B4: Scene Temporal BiLSTM** | 82.65% / 0.8265 | $T=9$ Full Scene Frames $\to$ Scene BiLSTM Temporal Modeling | [View Diagram](./outputs/figures/arch_b4_temporal_scene.png) |
+| **B5: Player BiLSTM + Court Pool** | 84.82% / 0.8485 | $T=9$ Player Tracklets $\to$ 12x Person BiLSTMs $\to$ Team Pool | [View Diagram](./outputs/figures/arch_b5_player_bilstm.png) |
+| **B7: Global Hierarchical BiLSTM** | 89.45% / 0.8943 | $T=16$ Player BiLSTMs $\to$ Global Max-Pool $\to$ Scene BiLSTM | [View Diagram](./outputs/figures/arch_b7_global_hierarchical.png) |
+| **B8: Team-Wise Hierarchical (Ours)** | **90.73%** / **0.9107** | **Court-Aware Net Partitioning + Soft-Gated Residual Skip Fusion** | [View Diagram](./outputs/figures/arch_b8_teamwise_hierarchical.png) |
 
 ### Detailed Per-Class Breakdown (Baseline B8 on 1,337 Test Clips):
 ```
