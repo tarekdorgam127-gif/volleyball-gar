@@ -82,10 +82,18 @@ where:
 
 ## 5. Vision Pillar 4: Active Ball Trajectory Tracking & Multimodal Fusion
 
+<p align="center">
+  <img src="../outputs/figures/audit_fig5_pipeline_ball.png" alt="Pipeline Architecture with Ball Trajectory Integration" width="90%">
+</p>
+
+### Root Cause & Motivation:
+In our empirical error analysis, **33.9% of all remaining errors** in B8 (42 out of 124 total test errors) stem from confusion between `set` and `pass` (25 errors) or `set` and `spike` (17 errors). Because player postures for crouching setters and passing defenders can appear identical from broadcast camera angles, the ball's physical state (flight velocity vector, apex height above net, and proximity to active player hands) is the essential missing modality:
+
 ### Proposed Mechanism:
-- Incorporate a dedicated micro-ball detector (e.g. TrackNetV2) trained on sports ball trajectories.
-- Concatenate the ball coordinates $(x_{\text{ball}}^{(t)}, y_{\text{ball}}^{(t)}, v_{\text{ball}}^{(t)})$ into the scene temporal feature stream.
-- Since volleyball rules dictate that the ball cannot touch the floor, ball velocity vectors provide unambiguous ground-truth cues for `winpoint`, `spike`, and `pass`.
+- Leverage the official ball position annotations for the Volleyball dataset (Perez et al., available as a dataset extension).
+- Incorporate a micro-ball detector (e.g. TrackNetV2) tracking temporal ball coordinates $(x_{\text{ball}}^{(t)}, y_{\text{ball}}^{(t)}, v_x^{(t)}, v_y^{(t)})$.
+- Concatenate the 4-d ball dynamics into the Scene-Level BiLSTM stream alongside player team representations.
+- Downward ball trajectory terminating on the court floor provides definitive physical confirmation of `winpoint`, high parabolic vertical arcs confirm `set`, and high-velocity downward spikes past the net plane confirm `spike`.
 
 ---
 
@@ -93,7 +101,7 @@ where:
 
 | Horizon | Milestone Description | Primary Technology | Expected Test Accuracy |
 | :--- | :--- | :--- | :---: |
-| **Current (Completed)** | **Team-Wise Hierarchical BiLSTM ($T=16$, Soft-Gating)** | **BiLSTM + Adaptive Court Pool** | **90.73%** |
+| **Current (Completed)** | **Team-Wise Hierarchical BiLSTM ($T=16$, Balanced Projection)** | **BiLSTM + Adaptive Court Pool** | **90.73%** |
 | **Short-Term (Phase 1)** | Multi-Task Joint Training ($\mathcal{L}_{\text{group}} + \lambda \mathcal{L}_{\text{action}}$) | Shared Backprop + Action Heads | **91.80% - 92.40%** |
 | **Mid-Term (Phase 2)** | Actor-Relation Graphs & Spatio-Temporal Transformers | GAT / Multi-Head Self-Attention | **92.50% - 93.80%** |
-| **Long-Term (Phase 3)** | End-to-End Multimodal Vision + Ball Trajectory Fusion | Swin-T + TrackNetV2 + E2E | **94.00%+** |
+| **Long-Term (Phase 3)** | End-to-End Multimodal Vision + Ball Trajectory Fusion | Swin-T + TrackNetV2 + Ball Fusion | **94.50%+ (Towards Modern SOTA)** |

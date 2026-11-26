@@ -1,26 +1,33 @@
 """
-Baseline B8: Hierarchical Deep Temporal Model with Team-wise Pooling (CVPR 2016)
+Baseline B8: Team-Wise Hierarchical Deep Temporal Model with Adaptive Court Partitioning
 src/models/b8_team_hierarchical_lstm.py
 
 Architecture:
-  Level 1: Person-Level Temporal LSTM
-    - Inputs: Features for each player across T=9 frames: (K, T, D_in)
+  Input Encoding (Balanced Feature Projection):
+    - Decouples visual features, action probabilities, and spatial bboxes:
+        * Visual features : Linear(2048 -> 256) + LayerNorm + ReLU
+        * Action probabilities : Linear(9 -> 32) + LayerNorm + ReLU (mitigates upstream bias)
+        * Spatial positions : Linear(4 -> 32) + LayerNorm + ReLU
+    - Fused balanced representation: 320-d per player per frame
+
+  Level 1: Person-Level Temporal BiLSTM
+    - Inputs: Features for each player across T=16 frames: (K, 16, 320)
     - Bidirectional LSTM (hidden_dim=128 -> 256 per time step)
-    - Output: Temporal hidden states: (K, T, H_person)
+    - Temporal Attention Pooling + Keyframe Projection Residual -> 512-d Player Descriptor
 
-  Level 2: Team-Wise Spatial Pooling per Frame (t = 1..T)
-    - At each time step t, partition players by court position:
-        * Left Team  (cx < 0.5) : Max-Pool + Mean-Pool -> X_t
-        * Right Team (cx >= 0.5): Max-Pool + Mean-Pool -> Y_t
-    - Frame representation at step t: F_t = [X_t, Y_t]
+  Level 2: Adaptive Court Partitioning & Team-Wise Spatial Pooling
+    - Estimates net boundary x_net dynamically per clip (largest inter-player gap)
+    - Frame-level pooling: Left Team (Max+Mean = 512) || Right Team (Max+Mean = 512) -> 1024-d
+    - Player-level pooling: Left Team (Max+Mean = 1024) || Right Team (Max+Mean = 1024) -> 2048-d
 
-  Level 3: Scene-Level Temporal LSTM
-    - Inputs: Sequence of team-structured frame states: (T, H_scene_in)
+  Level 3: Scene-Level Temporal BiLSTM
+    - Inputs: Sequence of team-structured frame states: (16, 1024)
     - Bidirectional LSTM (hidden_dim=128 -> 256)
-    - Temporal Attention Pooling across the T time steps -> Final Scene Representation
+    - Temporal Attention Pooling across the 16 time steps -> 256-d Scene Representation
 
-  Classification Head:
-    - LayerNorm -> Dropout(0.5) -> Linear(256 -> 128) -> ReLU -> Dropout(0.5) -> Linear(128 -> 8)
+  Classification Head (Hierarchical Skip Fusion):
+    - Multi-scale concatenation: Player Team Representation (2048) + Scene Temporal State (256) = 2304-d
+    - LayerNorm -> Dropout(0.5) -> Linear(2304 -> 256) -> ReLU -> Dropout(0.5) -> Linear(256 -> 8)
 """
 
 import torch
@@ -43,7 +50,7 @@ class B8TeamHierarchicalModel(nn.Module):
         self.scene_hidden = scene_hidden
         self.num_classes = num_classes
 
-        # ── Balanced Feature Encoding & Soft-Gating ─────────────────────────
+        # ── Balanced Feature Projection ─────────────────────────────────────
         # Decouples 2048 visual features, 9 biased action probs, and 4 spatial coordinates
         self.vis_norm = nn.LayerNorm(2048)
         self.vis_proj = nn.Sequential(
@@ -52,7 +59,8 @@ class B8TeamHierarchicalModel(nn.Module):
             nn.ReLU(),
         )
 
-        # Soft-Gating: suppresses overconfident biased action probabilities (e.g. falling/standing)
+        # Action Subspace Projection: projects upstream action probabilities into a regulated
+        # 32-d subspace to prevent overconfident biased classes from overpowering visual representations
         self.act_proj = nn.Sequential(
             nn.Linear(9, 32),
             nn.LayerNorm(32),

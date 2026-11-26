@@ -4,7 +4,7 @@ src/models/b7_hierarchical_lstm.py
 
 Architecture:
   Level 1: Person-Level Temporal LSTM
-    - Inputs: Features for each player across T=9 frames (K, T, D_in)
+    - Inputs: Features for each player across T=16 frames (K, 16, D_in)
     - Bidirectional LSTM (hidden_dim=128 -> 256)
     - Output: Temporal hidden states for each player at each time step (K, T, H_person)
 

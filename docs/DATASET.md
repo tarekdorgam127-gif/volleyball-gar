@@ -46,15 +46,15 @@ To ensure strict zero-leakage evaluation, clips from the same match video never 
 
 | Split Name | Video Count | Video IDs Included | Clip Count | Percentage | Primary Purpose |
 | :--- | :---: | :--- | :---: | :---: | :--- |
-| **Train** | 24 videos | `1, 3, 6, 7, 10, 13, 15, 16, 18, 22, 23, 25, 27, 28, 31, 32, 33, 36, 40, 41, 42, 46, 48, 52` | 2,152 | 44.55% | Backpropagation & feature learning |
-| **Validation** | 15 videos | `0, 2, 8, 12, 17, 19, 24, 26, 30, 34, 35, 39, 43, 47, 53` | 1,341 | 27.76% | Hyperparameter tuning & early stopping |
-| **Test** | 16 videos | `4, 5, 9, 11, 14, 20, 21, 29, 37, 38, 44, 45, 49, 50, 51, 54` | 1,337 | 27.68% | Blind holdout generalization benchmark |
+| **Train** | 24 videos | `1, 3, 6, 7, 10, 13, 15, 16, 18, 22, 23, 31, 32, 36, 38, 39, 40, 41, 42, 48, 50, 52, 53, 54` | 2,152 | 44.55% | Backpropagation & feature learning |
+| **Validation** | 15 videos | `0, 2, 8, 12, 17, 19, 24, 26, 27, 28, 30, 33, 46, 49, 51` | 1,341 | 27.76% | Hyperparameter tuning & early stopping checkpoint selection |
+| **Test** | 16 videos | `4, 5, 9, 11, 14, 20, 21, 25, 29, 34, 35, 37, 43, 44, 45, 47` | 1,337 | 27.68% | Official holdout generalization benchmark |
 
 ---
 
 ## 3. Group Activity Class Distribution
 
-The target group activities represent collective tactical events in volleyball. Distribution across the dataset shows balanced bilateral symmetry:
+The target group activities represent collective tactical events in volleyball. Computed directly from raw annotation files across all 55 videos (4,830 clips):
 
 <p align="center">
   <img src="../outputs/figures/group_activity_dist.png" alt="Group Activity Distribution" width="85%">
@@ -62,21 +62,21 @@ The target group activities represent collective tactical events in volleyball. 
 
 | Class Name | Train Clips | Val Clips | Test Clips | Total Clips | Dataset Share | Tactical Description |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **`r-pass`** | 341 | 226 | 210 | 777 | 16.09% | Right team receiving or underhand passing the ball |
-| **`l-pass`** | 338 | 177 | 226 | 741 | 15.34% | Left team receiving or underhand passing the ball |
-| **`l-spike`** | 296 | 194 | 179 | 669 | 13.85% | Left team attacking the ball over the net |
-| **`r_spike`** | 293 | 185 | 173 | 651 | 13.48% | Right team attacking the ball over the net |
-| **`r_set`** | 276 | 177 | 192 | 645 | 13.35% | Right team setter positioning ball for an attacker |
-| **`l_set`** | 273 | 171 | 168 | 612 | 12.67% | Left team setter positioning ball for an attacker |
-| **`l_winpoint`** | 175 | 99 | 102 | 376 | 7.78% | Left team successfully earning a point / celebration |
-| **`r_winpoint`** | 160 | 112 | 87 | 359 | 7.43% | Right team successfully earning a point / celebration |
+| **`l-pass`** | 378 | 222 | 226 | 826 | 17.10% | Left team receiving or underhand passing the ball |
+| **`r-pass`** | 353 | 238 | 210 | 801 | 16.58% | Right team receiving or underhand passing the ball |
+| **`r_set`** | 283 | 169 | 192 | 644 | 13.33% | Right team setter positioning ball for an attacker |
+| **`l-spike`** | 289 | 174 | 179 | 642 | 13.29% | Left team attacking the ball over the net |
+| **`l_set`** | 304 | 160 | 168 | 632 | 13.08% | Left team setter positioning ball for an attacker |
+| **`r_spike`** | 261 | 189 | 173 | 623 | 12.90% | Right team attacking the ball over the net |
+| **`l_winpoint`** | 161 | 104 | 102 | 367 | 7.60% | Left team successfully earning a point / celebration |
+| **`r_winpoint`** | 123 | 85 | 87 | 295 | 6.11% | Right team successfully earning a point / celebration |
 | **Total** | **2,152** | **1,341** | **1,337** | **4,830** | **100.00%** | Comprehensive multi-agent coverage |
 
 ---
 
 ## 4. Individual Atomic Action Imbalance
 
-Atomic actions are annotated per player on keyframes. Unlike group activities, atomic actions exhibit severe real-world class imbalance:
+Atomic actions are annotated per player on keyframes (56,327 total annotations). Computed directly from raw annotations:
 
 <p align="center">
   <img src="../outputs/figures/individual_action_dist.png" alt="Individual Player Action Distribution" width="85%">
@@ -84,19 +84,19 @@ Atomic actions are annotated per player on keyframes. Unlike group activities, a
 
 | Action Class | Total Instances | Percentage | Imbalance Ratio vs Majority | Primary Tactical Role |
 | :--- | :---: | :---: | :---: | :--- |
-| **`standing`** | 32,583 | 57.85% | $1.0\times$ (Majority) | Player standing upright awaiting rally movement |
-| **`waiting`** | 8,924 | 15.84% | $3.6\times$ fewer | Player in defensive athletic ready position |
-| **`moving`** | 5,462 | 9.70% | $6.0\times$ fewer | Player transitioning or repositioning across court |
-| **`jumping`** | 2,341 | 4.16% | $13.9\times$ fewer | Player airborne for jump set, approach, or block |
-| **`blocking`** | 1,988 | 3.53% | $16.4\times$ fewer | Defensive players at the net with raised arms |
-| **`digging`** | 1,842 | 3.27% | $17.7\times$ fewer | Defensive diving underhand contact to save ball |
-| **`spiking`** | 1,429 | 2.54% | $22.8\times$ fewer | Attacker airborne striking ball downwards |
-| **`setting`** | 1,120 | 1.99% | $29.1\times$ fewer | Setter making overhead finger contact |
-| **`falling`** | 638 | 1.13% | $51.1\times$ fewer | Player hitting the floor after dive or block landing |
+| **`standing`** | 38,686 | 68.68% | $1.0\times$ (Majority) | Player standing upright awaiting rally movement |
+| **`moving`** | 5,120 | 9.09% | $7.6\times$ fewer | Player transitioning or repositioning across court |
+| **`waiting`** | 3,600 | 6.39% | $10.7\times$ fewer | Player in defensive athletic ready position |
+| **`blocking`** | 2,458 | 4.36% | $15.7\times$ fewer | Defensive players at the net with raised arms |
+| **`digging`** | 2,333 | 4.14% | $16.6\times$ fewer | Defensive diving underhand contact to save ball |
+| **`setting`** | 1,332 | 2.36% | $29.0\times$ fewer | Setter making overhead finger contact |
+| **`falling`** | 1,241 | 2.20% | $31.2\times$ fewer | Player hitting the floor after dive or block landing |
+| **`spiking`** | 1,216 | 2.16% | $31.8\times$ fewer | Attacker airborne striking ball downwards |
+| **`jumping`** | 341 | 0.61% | $113.4\times$ fewer | Player airborne for jump set, approach, or block |
 
 > [!IMPORTANT]
-> **Why Soft-Gating Was Critical:**
-> Notice that `setting` accounts for only **1.99%** of player crops, while `standing` accounts for **57.85%**. In early baselines, when setters crouched, the upstream classifier mispredicted `falling` or `digging` with 0.0% probability for `setting`. This directly motivated the **Soft-Gating Layer** in Baseline B8, which embeds actions into a regulated 32-d subspace so false action probabilities cannot overpower visual features.
+> **Why Balanced Projection Was Critical:**
+> Notice that `setting` accounts for only **2.36%** of player crops, while `standing` accounts for **68.68%**. In early baselines, when setters crouched, the upstream classifier mispredicted `falling` or `digging` with 0.0% probability for `setting`. This directly motivated the **Balanced Projection Layer** in Baseline B8, which projects upstream actions into a regulated 32-d subspace alongside visual features (256-d) and positional features (32-d) so false action probabilities cannot overpower visual features.
 
 ---
 

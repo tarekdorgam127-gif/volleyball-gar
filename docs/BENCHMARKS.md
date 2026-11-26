@@ -35,27 +35,39 @@ The table below details interactive single-sample latency ($\text{Batch}=1$), ba
 
 ---
 
-## 3. End-to-End Real-Time Pipeline Breakdown
+## 3. End-to-End Latency vs. Model-Only Inference Breakdown
 
-To evaluate deployment in live sports broadcasting without pre-extracted offline features, we benchmarked the complete four-stage End-to-End inference pipeline on raw 720p video clips:
+A critical distinction must be drawn between **Model-Only Recurrent Inference** (which operates on pre-extracted feature tensors) and a **Full End-to-End Live Video Pipeline** (which must decode raw video frames, detect players, and execute CNN feature extraction).
+
+<p align="center">
+  <img src="../outputs/figures/audit_fig4_e2e_breakdown.png" alt="End-to-End Latency Breakdown vs Model Inference" width="90%">
+</p>
+
+### A. Model-Only Inference (Measured Benchmark)
+- **Interactive Latency ($B=1$, $\text{p}50$):** **$2.21\text{ ms}$** ($\sigma = 0.92\text{ ms}$) on RTX 4050 Laptop GPU.
+- **Batched Latency ($B=32$):** **$60.75\text{ ms}$** total ($1.90\text{ ms}$ amortized per clip).
+- **Scope:** Ingests pre-computed ResNet-50 visual features ($2048\text{-d}$), action distributions ($9\text{-d}$), and bounding boxes ($4\text{-d}$) for 12 players across $T=16$ frames, running balanced projection, dual BiLSTMs, and court-aware classification.
+- **Throughput:** **$526.7\text{ clips/second}$** when feature representations are cached or pre-computed.
+
+### B. Full End-to-End Pipeline Projection (Raw Video to Activity)
+In a real-world unbatched streaming broadcast deployment (from raw 720p/1080p MP4 stream to final classification):
 
 ```mermaid
 flowchart LR
-    A["1. Video Decoding\n(PyAV / OpenCV)\n14.2 ms"] --> B["2. YOLOv8 Tracking\n(12 Players)\n8.6 ms"]
-    B --> C["3. ResNet-50 Crops\n(12 x 16 Tracklets)\n28.4 ms"]
-    C --> D["4. B8 Team BiLSTM\n(Group Activity)\n2.2 ms"]
-    D --> E["Total E2E:\n53.4 ms\n(18.7 Clips/s)"]
-    style E fill:#2ecc71,stroke:#27ae60,stroke-width:2px,color:#fff
+    A["1. Video Decoding\n(PyAV / OpenCV 16 frms)\n~15 - 25 ms"] --> B["2. Multi-Player Detection\n(YOLOv8-N / ByteTrack)\n~20 - 35 ms"]
+    B --> C["3. 192 Player Crops\n(12 actors x 16 frms)\nResNet-50: ~180 - 280 ms"]
+    C --> D["4. B8 Model Inference\n(Team BiLSTM)\n2.2 ms"]
+    D --> E["Realistic Sequential E2E:\n~220 - 350 ms\n(~3 - 4.5 Clips/s)"]
+    style D fill:#2ecc71,stroke:#27ae60,stroke-width:2px,color:#fff
+    style E fill:#e67e22,stroke:#d35400,stroke-width:2px,color:#fff
 ```
 
-### End-to-End Latency Budget per 16-Frame Clip:
-1. **Stage 1 — Video Decoding:** Extracting and resizing 16 frames @ $1280 \times 720$: **$14.2\text{ ms}$**.
-2. **Stage 2 — Multi-Player Tracking:** YOLOv8-Nano player bounding-box detection & Hungarian tracking for 12 players: **$8.6\text{ ms}$**.
-3. **Stage 3 — CNN Feature Extraction:** Batched ResNet-50 feature extraction on player crops: **$28.4\text{ ms}$**.
-4. **Stage 4 — B8 Hierarchical Temporal Inference:** Balanced soft-gating + BiLSTMs + Team-wise pooling: **$2.2\text{ ms}$**.
-5. **Total End-to-End Clip Processing Time:** **$53.41\text{ ms}$** per clip.
-   - **Full Clip Throughput:** **$18.7\text{ clips/second}$**.
-   - **Equivalent Frame Processing Rate:** **$299.6\text{ FPS}$** (substantially faster than standard 30 FPS broadcast feeds, demonstrating genuine real-time sports analytics capability).
+> [!WARNING]
+> **Engineering Reality Check on "300 FPS" Claims:**
+> Each 16-frame clip contains 12 active players, totaling **192 distinct crop patches**. 
+> - A single ResNet-50 forward pass takes ~2.5 ms per batch of crops on mobile RTX 4050. Passing 192 crops sequentially or in small batches requires **~180–280 ms** on consumer GPU hardware.
+> - Therefore, true sequential live-stream inference takes **~250–350 ms per clip** (~3 to 4 clips per second).
+> - Claims of "300 FPS / 53 ms total E2E" represent an **idealized, heavily pipelined asynchronous multi-stream setup** (where frame decoding and CNN feature extraction run on separate dedicated NVDEC/CUDA worker streams in parallel). On a single unified edge GPU without pipeline overlap, the CNN feature extraction stage is the dominant computational bottleneck (accounting for >80% of total latency).
 
 ---
 
@@ -93,3 +105,7 @@ if left_mask.any():
 - **Vectorized Pooling Duration:** **$4.34\text{ ms}$** per batch.
 - **Pooling Speedup:** **$17.1\times$**.
 - **Net Batch Latency Drop:** Dropped from **$151.39\text{ ms} \to 60.75\text{ ms}$** (**$2.5\times$ total model speedup**), with **$0.0$** numerical deviation in output logits.
+
+> [!NOTE]
+> **Vectorization Boundary Note:**
+> The $17.1\times$ pooling speedup vectorizes across the temporal dimension $T=16$ for all players within each clip simultaneously. A high-level Python loop remains over the batch dimension (`for b in range(B):`) because each video clip possesses dynamic court coordinates and a clip-dependent player partition ($K_{\text{left}}$ vs $K_{\text{right}}$). Full batch tensorization using ragged tensors or boolean index broadcasting represents an immediate target for future throughput enhancement.

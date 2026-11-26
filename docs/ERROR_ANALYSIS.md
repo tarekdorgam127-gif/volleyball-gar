@@ -3,19 +3,26 @@
 
 ---
 
-## 1. Executive Summary of Root Causes
+## 1. Executive Summary: Error Evolution & Remaining Bottlenecks
 
-The leap from initial suboptimal runs (~82%) to the final record **90.73% Test Accuracy** in Baseline B8 was not achieved by arbitrary hyperparameter tuning, but by methodically diagnosing and resolving five fundamental root causes:
+<p align="center">
+  <img src="../outputs/figures/audit_fig1_error_types.png" alt="Error Breakdown by Category Across Baselines" width="85%">
+</p>
+
+Through rigorous forensic debugging across Baselines B1 to B8, total test classification errors dropped from **270 errors (20.19%)** in B1 down to **124 errors (9.27%)** in B8:
+- **Set vs Pass Confusion:** Dropped from 127 errors in B1 to 42 errors in B8 (a 66.9% reduction).
+- **Side Flip Ambiguity (Left vs Right):** Dropped from 89 errors to 46 errors via Adaptive Court Partitioning.
+- **Other Errors (Spike/Block, Winpoint):** Dropped from 54 errors to 36 errors via Hierarchical Temporal BiLSTMs.
 
 ```mermaid
 flowchart TD
     E1["1. 1080p Aspect Anomaly\n(Left/Right Team Inversion)"] --> S1["Fix: 2/3 Aspect Rescaling +\nAdaptive Net Estimator"]
     E2["2. 256-d Feature Bottleneck\n(Loss of Keyframe Semantics)"] --> S2["Fix: Hierarchical Multi-Scale\nResidual Skip Fusion"]
-    E3["3. Upstream Classifier Bias\n(Overconfident Action Noise)"] --> S3["Fix: Soft-Gating Projection\n(2048->256, 9->32, 4->32)"]
-    E4["4. Temporal Truncation\n(T=9 Missed Ball Trajectory)"] --> S4["Fix: Extended Window T=16\n(Approach to Strike to Recovery)"]
+    E3["3. Upstream Classifier Bias\n(Overconfident Action Noise)"] --> S3["Fix: Balanced Feature Projection\n(2048->256, 9->32, 4->32)"]
+    E4["4. Temporal Truncation\n(T=9 Missed Complete Attack Cycle)"] --> S4["Fix: Extended Window T=16\n(Approach to Strike to Recovery)"]
     E5["5. Nested Loop Overhead\n(2,048 CUDA Kernels/Batch)"] --> S5["Fix: Tensor Vectorization\n(17.1x Pooling Speedup)"]
     
-    S1 --> OUT["★ Baseline B8 Breakthrough:\nTest Acc: 90.73% | Macro F1: 0.9107"]
+    S1 --> OUT["★ Baseline B8 Cumulative Progression:\nTest Acc: 90.73% | Macro F1: 0.9107"]
     S2 --> OUT
     S3 --> OUT
     S4 --> OUT
@@ -85,7 +92,7 @@ $$\mathbf{R}_{\text{total}} = \left[ \mathbf{R}_{\text{player\_team}},\; \mathbf
 
 ### Solution:
 - Expanded the temporal tracklet window to 16 continuous frames ($K-8 \dots K+7$, spanning ~0.53 seconds), covering the full sequence of approach, take-off, arm swing, ball strike, and landing recovery.
-- **Empirical Impact:** Test accuracy on spike and set classes rose from 83% to over **91% F1-score**.
+- **Empirical Impact:** Test F1-score on attack spike classes rose to **0.9176 (`r_spike`)** and **0.9398 (`l-spike`)**, while `l_set` reached **0.9069**. The right setting class (`r_set`) remains the most challenging at **0.8610 F1** due to persistent visual overlap with right pass reception when the ball trajectory is unobserved.
 
 ---
 
@@ -109,5 +116,5 @@ The cumulative effect of these 5 engineering fixes is visually evident when comp
 | Baseline B1: Initial Model (79.81%) | Baseline B8: Final Fixed Model (90.73%) |
 | :---: | :---: |
 | <img src="../outputs/figures/b1_confusion_matrix.png" width="90%"> | <img src="../outputs/figures/b8_confusion_matrix.png" width="90%"> |
-| High off-diagonal confusion between `spike` and `set` | Sharp diagonal concentration with $\ge 91\%$ F1 across attack classes |
+| High off-diagonal confusion between `spike` and `set` | Sharp diagonal concentration, with remaining error isolated to `set`/`pass` body posture similarity |
 
