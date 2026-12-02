@@ -81,7 +81,7 @@ We introduced dual-scale skip connections combining player-level pooled descript
 $$\mathbf{R}_{\text{player\_team}} = \left[ \text{Pool}_{\text{left}}(\mathbf{h}_{\text{player}}),\; \text{Pool}_{\text{right}}(\mathbf{h}_{\text{player}}) \right] \in \mathbb{R}^{2048}$$
 $$\mathbf{R}_{\text{scene\_temporal}} = \sum_{t=1}^{T} \alpha_t \mathbf{h}_{\text{scene}}^{(t)} \in \mathbb{R}^{256}$$
 $$\mathbf{R}_{\text{total}} = \left[ \mathbf{R}_{\text{player\_team}},\; \mathbf{R}_{\text{scene\_temporal}} \right] \in \mathbb{R}^{2304}$$
-- **Empirical Impact:** B8 reached **90.73%** test accuracy on the official test split (**+5.91%** over B5's 84.82%, and **+1.28%** over B7's 89.45%). Because no isolated ablation study was run, the individual contribution of each component is not isolated and this gain is not attributed to a single component alone.
+- **Empirical Impact:** B8 reached **90.73%** test accuracy on the official test split (**+5.91%** over B5's 84.82%, and **+1.28%** over B7's 89.45%). Note that B5 uses $T=9$ without a scene-level hierarchy (so the `+5.91%` difference is not attributable to a single component), and B8 has **2.89M** parameters vs **2.10M** in B7 (capacity confound). Because no isolated ablation study was run, the individual contribution of each component is not isolated.
 
 ---
 

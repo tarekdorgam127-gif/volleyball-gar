@@ -7,9 +7,9 @@
 [![Volleyball Dataset](https://img.shields.io/badge/Dataset-Volleyball%20(CVPR%202016)-orange.svg)](https://github.com/mostafa-saad/deep-activity-rec)
 [![Test Accuracy](https://img.shields.io/badge/Test%20Accuracy-90.73%25-success.svg)](#benchmark-results)
 
-An end-to-end research and engineering implementation of Group Activity Recognition (GAR) extending the landmark CVPR 2016 paper by **Ibrahim et al.** (*A Hierarchical Deep Temporal Model for Group Activity Recognition*). 
+An end-to-end research and engineering implementation of Group Activity Recognition (GAR) extending the CVPR 2016 paper by **Ibrahim et al.** (*A Hierarchical Deep Temporal Model for Group Activity Recognition*). 
 
-By addressing core dataset scaling bugs, introducing an adaptive court net boundary estimator, balanced feature projection against upstream label noise, and hierarchical multi-scale residual fusion, this repository achieves **90.73% Test Accuracy** and **0.9107 Macro F1** on the official 55-match Volleyball benchmark.
+With an adaptive court net boundary estimator, balanced feature projection, and hierarchical multi-scale residual fusion, Baseline B8 achieves **90.73% Test Accuracy** and **0.9107 Macro F1** on the official 55-match Volleyball split (`seed=42`). Because B8 has **2.89M parameters** (`2,886,762`) compared to **2.10M** in B7 (`2,097,258`) and components were combined together, individual component contributions are not isolated and a parameter capacity confound remains.
 
 ---
 
@@ -43,7 +43,7 @@ By addressing core dataset scaling bugs, introducing an adaptive court net bound
 ## Table of Contents  
 
 - [Visual Showcase & Storyboards](#visual-demonstration--qualitative-showcase)
-- [Benchmark Results & SOTA Comparison](#benchmark-results)
+- [Benchmark Results](#benchmark-results)
 - [Visual Confusion Matrices](#visual-confusion-matrix--baseline-generalization)
 - [Latency & Computational Profile](#latency-and-computational-profile)
   - [Interactive Latency vs Batched Throughput](#latency-and-computational-profile)
@@ -64,7 +64,7 @@ By addressing core dataset scaling bugs, introducing an adaptive court net bound
 | **Project Technical Truth Source** | [📄 `docs/PROJECT_FACTS.md`](./docs/PROJECT_FACTS.md) | Single source of truth, model-to-paper mapping, hardware specifications, class taxonomies |
 | **Experimental Progression Log** | [📄 `docs/EXPERIMENTS.md`](./docs/EXPERIMENTS.md) | Historical progression from B1 to B8, hyperparameters, loss functions, learning rate schedules |
 | **Deep Root Cause Error Analysis** | [📄 `docs/ERROR_ANALYSIS.md`](./docs/ERROR_ANALYSIS.md) | Detailed diagnoses of the 5 fatal bottlenecks and mathematical remedies (balanced projection, skip fusion) |
-| **Next-Generation Research Roadmap** | [📄 `docs/FUTURE_VISION.md`](./docs/FUTURE_VISION.md) | SOTA vision beyond CVPR 2016: End-to-End training, Transformers, Actor-Relation Graphs, Multi-Task loss |
+| **Next-Generation Research Roadmap** | [📄 `docs/FUTURE_VISION.md`](./docs/FUTURE_VISION.md) | Future directions beyond CVPR 2016: End-to-End training, Transformers, Actor-Relation Graphs, Multi-Task loss |
 
 ---
 
@@ -275,7 +275,7 @@ flowchart TD
 
 1. **The 1080p Aspect Scaling Bug:** 8 videos in the dataset were recorded at $1920 \times 1080$, while 47 were $1280 \times 720$. Standard $x/1280.0$ normalization mapped net center $x=960$ to $0.75$, misplacing left-court players into the right team pool. Rescaling by $2/3$ and adding an **Adaptive Net Boundary Estimator** resolved 49 test errors.
 2. **Upstream Classifier Bias & Balanced Feature Projection:** 68.68% of all player action crops (`38,686 / 56,327`; `68.70%` / `17,312` in train) are `standing`. Upstream ResNet-50 falsely predicted `falling` or `digging` for setters crouching to deliver the ball. Projecting action probabilities into a regulated 32-d subspace via Linear + LayerNorm + ReLU prevents false action labels from corrupting visual features.
-3. **Feature Bottleneck & Multi-Scale Residual Skip Fusion:** Squeezing representations through two sequential LSTMs down to a single 256-d state discarded player-specific descriptors. Introducing hierarchical multi-scale residual skip connections ($R_{\text{total}} = [R_{\text{player\_team}}, R_{\text{scene\_temporal}}] \in \mathbb{R}^{2304}$) feeds uncompressed player descriptors directly to the classification head, improving performance by **+5.91%** over player pooling alone (B5: 84.82%) and **+1.28%** over global pooling (B7: 89.45%).
+3. **Feature Bottleneck & Multi-Scale Residual Skip Fusion:** Squeezing representations through two sequential LSTMs down to a single 256-d state discarded player-specific descriptors. Introducing hierarchical multi-scale residual skip connections ($R_{\text{total}} = [R_{\text{player\_team}}, R_{\text{scene\_temporal}}] \in \mathbb{R}^{2304}$) feeds player descriptors directly to the classification head; B8 reaches **90.73%** vs B5 (**84.82%**, `+5.91%` — note that B5 uses $T=9$ without a scene-level hierarchy, so this difference is not attributable to a single component) and vs B7 (**89.45%**, `+1.28%` — B8 has **2.89M** parameters vs **2.10M** in B7, creating a capacity confound with un-isolated component contributions).
 4. **Temporal Truncation ($T=9 \to T=16$):** Expanding tracklets from 9 frames (0.3s) to 16 frames (0.53s) spans the complete attack cycle (approach, takeoff, strike, recovery), eliminating spike/pass ambiguity.
 5. **Tensor Vectorization Speedup:** Replacing a sequential Python pooling loop over $T=16$ slices with vectorized tensor operations reduced $B=32$ batch latency from $151.39\text{ ms}$ (`outputs/statistics/latency_benchmarks.json`) to $60.75\text{ ms}$ (`outputs/statistics/senior_latency_benchmarks.json`).
 
@@ -302,7 +302,7 @@ volleyball-gar/
 │   ├── DATASET.md                    # Dataset EDA, 1080p correction, split distribution
 │   ├── EXPERIMENTS.md                # Experimental progression and hyperparameters
 │   ├── ERROR_ANALYSIS.md             # The 5 root causes and mathematical remedies
-│   └── FUTURE_VISION.md              # SOTA roadmap (Transformers, ARG, Multi-Task)
+│   └── FUTURE_VISION.md              # Future roadmap (Transformers, ARG, Multi-Task)
 ├── outputs/
 │   ├── figures/                      # Confusion matrices & distribution plots
 │   ├── statistics/                   # JSON benchmark files & CSV stats

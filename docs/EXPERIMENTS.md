@@ -43,10 +43,10 @@ graph TD
 5. **B7 — Hierarchical Deep Temporal BiLSTM (Global Spatial Pooling):**
    - Implemented two-level temporal modeling (Player BiLSTM $\to$ Global Max/Mean Pooling $\to$ Scene BiLSTM) with extended window $T=16$ and balanced feature projection. Reached **89.45% Test Accuracy** (Best Val: 87.70%) and **0.8951 Macro F1**.
 6. **B8 — Team-Wise Hierarchical Deep Temporal BiLSTM (Ours):**
-   - Preserved court duality by partitioning players into Left and Right teams prior to Scene LSTM modeling. Combined with adaptive net boundary and multi-scale skip residual fusion, achieving the project benchmark:
+   - Preserved court duality by partitioning players into Left and Right teams prior to Scene LSTM modeling, combined with adaptive net boundary, balanced projection, and multi-scale skip residual fusion:
      - **Test Accuracy: 90.73%** (Best Val: **88.89%** at epoch 27)
      - **Delta vs B1:** $+10.92\%$
-     - **Delta vs B7:** $+1.28\%$ (17 clips improvement on 1,337 test clips)
+     - **Delta vs B7:** $+1.28\%$ (17 clips difference on 1,337 test clips; note that B8 has **2.89M** parameters vs **2.10M** in B7, so component contributions are not isolated and there is a capacity confound)
      - **Macro F1: 0.9107**
      - **Weighted F1: 0.9073**
 
@@ -65,9 +65,4 @@ graph TD
   1. Label smoothing ($0.1$) on classification cross-entropy loss.
   2. Dropout ($0.5$) applied across input projections, recurrent states, and classifier heads.
   3. Weight decay ($10^{-2}$) and gradient norm clipping ($1.0$).
-  4. Rigorous early stopping pegged strictly to validation accuracy (checkpoints never selected using test set metrics).
-   - Preserved court duality by partitioning players into Left and Right teams prior to Scene LSTM modeling. Combined with adaptive net boundary and multi-scale skip residual fusion, achieving the landmark result:
-     - **Test Accuracy: 90.73%**
-     - **Validation Accuracy: 88.89%**
-     - **Macro F1: 0.9107**
-     - **Weighted F1: 0.9073**
+  4. Early stopping and checkpoint selection used validation accuracy; test error analysis informed design decisions.

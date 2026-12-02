@@ -1,5 +1,5 @@
 """
-Senior ML Rigorous Benchmarking Suite for Volleyball GAR
+Standardized Benchmarking Suite for Volleyball GAR
 Measures Batch=1 (Interactive) and Batch=32 (Throughput) latencies with CUDA synchronization,
 statistical percentiles (p50, p95, p99), peak VRAM, checkpoint sizes, and unified clip throughput.
 """
@@ -97,7 +97,7 @@ def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     gpu_name = torch.cuda.get_device_name(0) if device.type == "cuda" else "CPU"
     
-    print(f"Executing Senior ML Benchmark Suite on: {device} ({gpu_name})")
+    print(f"Executing Standardized Benchmark Suite on: {device} ({gpu_name})")
     print(f"Protocol: FP32 | 15 Warmup Excluded | 100 Synchronized Iterations | Deterministic\n")
 
     models_config = [

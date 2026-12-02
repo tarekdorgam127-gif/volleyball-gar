@@ -1,11 +1,11 @@
-# Senior ML Benchmarks & Computational Profiling Dossier
+# Model Benchmarks & Computational Profiling Dossier
 ## Group Activity Recognition (GAR) — Volleyball Dataset
 
 ---
 
 ## 1. Executive Benchmarking Methodology
 
-To ensure true publication-grade rigor, all models were profiled under a standardized Senior ML evaluation harness:
+All models were profiled under a standardized evaluation harness:
 - **Device:** NVIDIA GeForce RTX 4050 Laptop GPU (6GB VRAM, TDP 75W, Driver 535+).
 - **Execution Mode:** Single Precision (`FP32`), `eval()` mode with `torch.no_grad()`.
 - **Reproducibility:** Fixed seed (`seed=42`), `torch.backends.cudnn.benchmark = False`, `torch.backends.cudnn.deterministic = True`.

@@ -145,7 +145,7 @@ def create_hero_infographic():
         "3. Person BiLSTM (512d) ➔ "
         "4. Adaptive Court Split (Left 1024d | Right 1024d) ➔ "
         "5. Scene BiLSTM & Attention ➔ "
-        "6. Final Prediction (90.73% SOTA Acc)"
+        "6. Final Prediction (90.73% Test Acc)"
     )
     fig.text(
         0.5, 0.03, pipeline_steps,

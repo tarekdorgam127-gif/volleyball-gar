@@ -5,7 +5,7 @@
 
 ## 1. Context & Architectural Interpretation
 
-With **Baseline B8 reaching 90.73% Test Accuracy and 0.9107 Macro F1**, we have pushed the classic hierarchical temporal framework of Ibrahim et al. (CVPR 2016) to its empirical limit under offline feature extraction protocols.
+With **Baseline B8 reaching 90.73% Test Accuracy and 0.9107 Macro F1**, we have evaluated the hierarchical temporal framework of Ibrahim et al. (CVPR 2016) under offline feature extraction protocols.
 
 However, remaining residual errors (~9.27% error rate) stem from three fundamental structural constraints:
 1. **Decoupled Backbone Representation:** Offline ResNet-50 features are frozen; they were optimized for single-player action classification rather than global collective tactics.
@@ -16,7 +16,7 @@ Below is our strategic roadmap to surpass 93%+ accuracy and establish a modern, 
 
 ---
 
-## 2. Vision Pillar 1: End-to-End Joint Deep Training (E2E-GAR)
+## 2. Vision Pillar 1: End-to-End Joint Deep Training (E2E-GAR) — *Speculative Target, Not Evaluated*
 
 ```mermaid
 flowchart LR
@@ -36,7 +36,7 @@ flowchart LR
 
 ---
 
-## 3. Vision Pillar 2: Actor-Relation Graphs & Spatio-Temporal Transformers
+## 3. Vision Pillar 2: Actor-Relation Graphs & Spatio-Temporal Transformers — *Speculative Target, Not Evaluated*
 
 ```mermaid
 flowchart TD
@@ -63,7 +63,7 @@ flowchart TD
 
 ---
 
-## 4. Vision Pillar 3: Multi-Task Learning with Joint Loss
+## 4. Vision Pillar 3: Multi-Task Learning with Joint Loss — *Speculative Target, Not Evaluated*
 
 ### Proposed Formulation:
 Instead of treating atomic player actions merely as fixed, noisy inputs, optimize the network jointly on both individual and group objectives:
@@ -80,7 +80,7 @@ where:
 
 ---
 
-## 5. Vision Pillar 4: Active Ball Trajectory Tracking & Multimodal Fusion
+## 5. Vision Pillar 4: Active Ball Trajectory Tracking & Multimodal Fusion — *Speculative Target, Not Evaluated*
 
 <p align="center">
   <img src="../outputs/figures/audit_fig5_pipeline_ball.png" alt="Pipeline Architecture with Ball Trajectory Integration" width="90%">
@@ -97,14 +97,14 @@ In our empirical error analysis, **33.9% of all remaining errors** in B8 (42 out
 
 ---
 
-## 6. Strategic Summary of Roadmap Targets
+## 6. Strategic Summary of Roadmap Targets *(Speculative Targets, Not Evaluated)*
 
-| Horizon | Milestone Description | Primary Technology | Expected Test Accuracy |
+| Horizon | Milestone Description | Primary Technology | Target Test Accuracy |
 | :--- | :--- | :--- | :---: |
-| **Current (Completed)** | **Team-Wise Hierarchical BiLSTM ($T=16$, Balanced Projection)** | **BiLSTM + Adaptive Court Pool** | **90.73%** |
-| **Short-Term (Phase 1)** | Multi-Task Joint Training ($\mathcal{L}_{\text{group}} + \lambda \mathcal{L}_{\text{action}}$) | Shared Backprop + Action Heads | **91.80% - 92.40%** |
-| **Mid-Term (Phase 2)** | Actor-Relation Graphs & Spatio-Temporal Transformers | GAT / Multi-Head Self-Attention | **92.50% - 93.80%** |
-| **Long-Term (Phase 3)** | End-to-End Multimodal Vision + Ball Trajectory Fusion | Swin-T + TrackNetV2 + Ball Fusion | **94.50%+ (Towards Modern SOTA)** |
+| **Current (B8 Reference)** | **Team-Wise Hierarchical BiLSTM ($T=16$, Balanced Projection)** | **BiLSTM + Adaptive Court Pool** | **90.73%** |
+| **Short-Term (Phase 1)** | Multi-Task Joint Training ($\mathcal{L}_{\text{group}} + \lambda \mathcal{L}_{\text{action}}$) | Shared Backprop + Action Heads | **91.80% - 92.40% (speculative, not evaluated)** |
+| **Mid-Term (Phase 2)** | Actor-Relation Graphs & Spatio-Temporal Transformers | GAT / Multi-Head Self-Attention | **92.50% - 93.80% (speculative, not evaluated)** |
+| **Long-Term (Phase 3)** | End-to-End Multimodal Vision + Ball Trajectory Fusion | Swin-T + TrackNetV2 + Ball Fusion | **94.50%+ (speculative, not evaluated)** |
 
 ---
 

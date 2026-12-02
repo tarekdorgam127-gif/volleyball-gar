@@ -1,7 +1,7 @@
 """
 Benchmark Latency & Computational Profile for All GAR Baselines (B1 -> B8)
 Measures inference latency using torch.cuda.synchronize() over 100 iterations
-following industry-standard Senior ML benchmarking protocols.
+following standardized benchmarking protocols.
 """
 
 import sys

@@ -2,7 +2,7 @@
 scripts/run_multi_seed_experiments.py
 
 Train and evaluate Baseline B7 and Baseline B8 across 3 distinct random seeds (42, 123, 456)
-to report publication-grade Mean ± Std metrics on the Volleyball test benchmark.
+to report Mean ± Std metrics on the Volleyball test benchmark.
 """
 
 import os

@@ -1,6 +1,6 @@
 """
 Generate paper-style hierarchical architecture diagram for Baseline 8 (Team-Wise Hierarchical BiLSTM)
-Styled after the landmark CVPR/ICCV Group Activity Recognition paper figure, populated with our real
+Styled after the CVPR/ICCV Group Activity Recognition paper figure, populated with our real
 project data (crops, court images, exact formulas, dimensions, and test metrics).
 """
 

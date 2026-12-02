@@ -71,7 +71,7 @@ def draw_card(title, baseline_tag, acc_str, f1_str, components, out_name):
 
     # Bottom summary / Key Insight
     if is_b8:
-        insight = "★ SOTA Champion: Court-Aware Net Partitioning ($x=0.52$) prevents defensive noise from corrupting spiker signal + Soft-Gating ($\gamma=0.6$)."
+        insight = "★ Proposed B8: Court-Aware Net Partitioning ($x=0.52$) prevents defensive noise from corrupting spiker signal + Balanced Projection."
         insight_col = '#065f46'
     elif "B7" in baseline_tag:
         insight = "Paper Baseline: Global max pooling loses court spatial semantics (Left/Right symmetry ambiguity)."
