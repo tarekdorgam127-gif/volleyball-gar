@@ -111,13 +111,22 @@ Evaluated on the official 3-fold split (Train: 2,152 clips, Val: 1,341 clips, Te
 | **B7** | Baseline 7 | Hierarchical BiLSTM (Global Pool) | 16 | 87.70% | **89.45%** | 0.8951 | 0.8943 | +9.64% |
 | **B8** | **Baseline 8 (Ours)** | **Team-Wise Hierarchical BiLSTM** | **16** | **88.89%** | **90.73%** | **0.9107** | **0.9073** | **+10.92%** |
 
-### Statistical Significance & Binomial Confidence Intervals
+### Multi-Seed Stability & Comparison Scope
 
 <p align="center">
-  <img src="./outputs/figures/audit_fig2_benchmark_ci.png" alt="Test Accuracy with 95% Binomial Confidence Intervals" width="80%">
+  <img src="./outputs/figures/audit_fig2_benchmark_ci.png" alt="Test Accuracy Across Baselines" width="80%">
 </p>
 
-On the 1,337 test samples, Baseline B8 achieves **90.73%** (`1,213 / 1,337` clips) compared to **89.45%** (`1,196 / 1,337` clips) for B7 — a single-seed margin of **$+1.28\%$** (**17 additional correctly classified clips**). Statistical significance cannot be claimed from single-seed accuracy alone.
+On the 1,337 test samples (single `seed=42`), Baseline B8 achieves **90.73%** (`1,213 / 1,337` clips) compared to **89.45%** (`1,196 / 1,337` clips) for B7 — a margin of **$+1.28\%$** (**17 additional correctly classified clips**).
+
+To assess stability across random initializations on the same official split (`seeds: 42, 123, 456`; `28 epochs` per run; `outputs/statistics/multi_seed_results.json`):
+
+| Model | Test Accuracy (Mean ± Std) | Macro F1 (Mean ± Std) | Mean Delta (B8 vs B7) |
+| :--- | :---: | :---: | :---: |
+| **B7** | **89.85% ± 0.81%** | **0.8999 ± 0.0099** | — |
+| **B8** | **91.05% ± 0.37%** | **0.9155 ± 0.0034** | **+1.20%** |
+
+Test set was used descriptively; error analysis on test clips informed design decisions, so this shows stability across seeds, not independent confirmation. Formal paired statistical testing (McNemar / video-level bootstrap via `scripts/compare_baselines.py`) was not run because per-clip test predictions were not saved.
 
 ```mermaid
 flowchart LR
