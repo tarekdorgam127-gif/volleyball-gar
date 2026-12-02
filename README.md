@@ -36,7 +36,7 @@ With an adaptive court net boundary estimator, balanced feature projection, and 
 2. **Stage 2 — Court-Aware Spatial Aggregation (LSTM 2):**
    The scene is dynamically partitioned at the net boundary ($x = 0.52$). Max-pooling and mean-pooling compute team-level feature representations ($Z_{\text{left}}$ for Defending Team and $Z_{\text{right}}$ for Attacking Team) before feeding a high-level Scene BiLSTM that models team-versus-team tactical interactions and the apex strike against the two-man block.
 3. **Stage 3 — Attention Dynamics & Final Decision:**
-   Temporal attention weights are learned across the 16 time steps to emphasize the keyframe attack phase. Player representations are aggregated via court-aware max and mean pooling to capture both individual striking dynamics (max-pool) and collective team defense (mean-pool), correctly classifying the collective rally event as **`r_spike` (Right Spike)** with **93.60% confidence** and zero match leakage.
+   Temporal attention weights are learned across the 16 time steps to emphasize the keyframe attack phase. Player representations are aggregated via court-aware max and mean pooling to capture both individual striking dynamics (max-pool) and collective team defense (mean-pool), correctly classifying the collective rally event as **`r_spike` (Right Spike)** with **93.60% confidence** *(single-clip qualitative example)* and zero match leakage.
 
 ---
 
@@ -72,7 +72,7 @@ With an adaptive court net boundary estimator, balanced feature projection, and 
 
 ```
 +--------------------------------------------------------------------------------------------------+
-| Group Activity: r_spike (Right Spike) | Confidence: 93.60% | Ground Truth: MATCH                |
+| Group Activity: r_spike (Right Spike) | Confidence: 93.60% (single-clip qualitative example) | MATCH |
 +--------------------------------------------------------------------------------------------------+
 |                                    [ NET BOUNDARY x=0.52 ]                                       |
 |     LEFT TEAM (Defending / Blocking)            |            RIGHT TEAM (Attacking / Spiking)    |
@@ -114,7 +114,10 @@ Evaluated on the official 3-fold split (Train: 2,152 clips, Val: 1,341 clips, Te
 ### Multi-Seed Stability & Comparison Scope
 
 <p align="center">
-  <img src="./outputs/figures/audit_fig2_benchmark_ci.png" alt="Test Accuracy Across Baselines" width="80%">
+  <img src="./outputs/figures/audit_fig2_benchmark_ci.png" alt="Test accuracy with ~95% binomial intervals (n=1337, single seed; B7 vs B8 overlap, 17 clips apart)" width="80%">
+</p>
+<p align="center">
+  <em>Single-seed (<code>seed=42</code>) test accuracies with ~95% binomial intervals (<code>n=1,337</code>); B7 and B8 intervals overlap (17 clips apart).</em>
 </p>
 
 On the 1,337 test samples (single `seed=42`), Baseline B8 achieves **90.73%** (`1,213 / 1,337` clips) compared to **89.45%** (`1,196 / 1,337` clips) for B7 — a margin of **$+1.28\%$** (**17 additional correctly classified clips**).
@@ -128,7 +131,7 @@ To assess stability across random initializations on the same official split (`s
 | `seed=456` | 90.35% | 0.9050 | 90.58% | 0.9115 | +0.22% |
 | **Mean ± Std** | **89.85% ± 0.81%** | **0.8999 ± 0.0099** | **91.05% ± 0.37%** | **0.9155 ± 0.0034** | **+1.20%** |
 
-Test set was used descriptively; error analysis on test clips informed design decisions, so this shows stability across seeds, not independent confirmation. Formal paired statistical testing (McNemar / video-level bootstrap via `scripts/compare_baselines.py`) was not run because per-clip test predictions were not saved.
+Test set was used descriptively; error analysis on test clips informed design decisions, so this shows stability across seeds, not independent confirmation. Formal paired statistical testing (McNemar / video-level bootstrap) was not run because per-clip test predictions were not saved; `scripts/compare_baselines.py` is ready in the repository if per-clip predictions are saved in future runs.
 
 ```mermaid
 flowchart LR
@@ -295,7 +298,6 @@ For details on the next research horizon, see [docs/FUTURE_VISION.md](./docs/FUT
 
 ```
 volleyball-gar/
-├── configs/                          # Experiment configuration YAMLs
 ├── docs/                             # Comprehensive Technical Dossiers
 │   ├── PROJECT_FACTS.md              # Technical single source of truth
 │   ├── BENCHMARKS.md                 # Detailed latency, VRAM, and E2E profiling
@@ -310,15 +312,26 @@ volleyball-gar/
 │       ├── videos/                   # 8 full annotated MP4 match clips
 │       ├── figures/                  # 16-frame temporal storyboards
 │       └── heatmaps/                 # Spatio-temporal player attention maps
-├── scripts/                          # Training, extraction, and benchmark scripts
+├── scripts/                          # Training, extraction, evaluation, and benchmark scripts
 │   ├── train_b1.py                   # Train Baseline 1 (Static Scene)
 │   ├── train_b3_part_a.py            # Train Baseline 3 (Person Action Classifier)
+│   ├── run_b3_part_b_and_c.py        # Evaluate Baseline 3 (Court-Aware Pooling)
 │   ├── train_b4.py                   # Train Baseline 4 (Scene BiLSTM)
+│   ├── train_b4_direct.py            # Train Baseline 4 (Unified Direct Scene BiLSTM)
 │   ├── train_b5.py                   # Train Baseline 5 (Player BiLSTM)
 │   ├── train_b7.py                   # Train Baseline 7 (Global Hierarchical BiLSTM)
 │   ├── train_b8.py                   # Train Baseline 8 (Team-Wise Hierarchical BiLSTM)
+│   ├── run_multi_seed_experiments.py # Multi-seed evaluation (seeds 42, 123, 456)
+│   ├── compare_baselines.py          # McNemar & video-level bootstrap comparison script
 │   └── senior_latency_benchmarks.py  # Standardized CUDA benchmark suite
 └── src/models/                       # PyTorch model definitions
+    ├── b1_classifier.py              # Baseline 1 ResNet-50 classifier
+    ├── b3_person_classifier.py       # Baseline 3 person action classifier
+    ├── b4_scene_lstm.py              # Baseline 4 scene BiLSTM
+    ├── b4_direct_lstm.py             # Baseline 4 direct unified LSTM
+    ├── b5_player_lstm.py             # Baseline 5 player BiLSTM
+    ├── b7_hierarchical_lstm.py       # Baseline 7 global hierarchical BiLSTM
+    └── b8_team_hierarchical_lstm.py  # Baseline 8 team-wise hierarchical BiLSTM
 ```
 
 ---
@@ -334,8 +347,13 @@ source ml-env/bin/activate
 pip install -r requirements.txt
 ```
 
-### 2. Immediate One-Command Verification (Test Set Evaluation)
-Directly evaluate Baseline B8 on all 1,337 test clips using the pretrained best checkpoint (~5.2s execution):
+### 2. Local Evaluation Verification (Requires Local Checkpoints & Features)
+> [!NOTE]
+> **Reproducibility Scope:** Model checkpoints (`checkpoints/*.pth`) and extracted datasets/features (`data/`) are excluded from Git via `.gitignore` due to size. Therefore, the **90.73%** test accuracy cannot be reproduced from a fresh `git clone` alone without first obtaining or generating the required local files:
+> - `checkpoints/b8_team_hierarchical_lstm_best.pth`
+> - `data/features/b5/b5_test.pt`
+
+Once those local files are in place, evaluate Baseline B8 on all 1,337 test clips:
 ```bash
 python scripts/train_b8.py --eval_only
 ```
