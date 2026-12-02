@@ -105,3 +105,18 @@ In our empirical error analysis, **33.9% of all remaining errors** in B8 (42 out
 | **Short-Term (Phase 1)** | Multi-Task Joint Training ($\mathcal{L}_{\text{group}} + \lambda \mathcal{L}_{\text{action}}$) | Shared Backprop + Action Heads | **91.80% - 92.40%** |
 | **Mid-Term (Phase 2)** | Actor-Relation Graphs & Spatio-Temporal Transformers | GAT / Multi-Head Self-Attention | **92.50% - 93.80%** |
 | **Long-Term (Phase 3)** | End-to-End Multimodal Vision + Ball Trajectory Fusion | Swin-T + TrackNetV2 + Ball Fusion | **94.50%+ (Towards Modern SOTA)** |
+
+---
+
+## 7. Planned Directions, Not Yet Implemented
+
+All items below are **planned / not evaluated** and represent future engineering and experimental work beyond the current `v1.0` scope:
+
+1. **End-to-End Training & Full Video-to-Classification Latency** *(planned / not evaluated)*:
+   - Replace frozen ResNet-50 feature extraction with end-to-end joint training of the visual backbone and temporal hierarchy, and measure full end-to-end latency from raw video decoding and player detection/tracking through final group activity classification.
+2. **CVPR 2018 GNN-Based Baseline** *(planned / not evaluated)*:
+   - Implement a Graph Neural Network (GNN) baseline following the CVPR 2018 group activity recognition paper *(citation title and authors pending confirmation — `[CVPR 2018 GNN Paper — Title & Authors TBD]`)*.
+3. **Capacity-Matched Head Ablation** *(planned / not evaluated)*:
+   - Conduct a controlled ablation study using a capacity-matched classification head on the same official split and random seeds to isolate the individual contribution of multi-scale residual fusion from parameter count differences.
+4. **Extended Multi-Seed & Multi-Split Evaluation** *(planned / not evaluated)*:
+   - Evaluate across additional random seeds and multiple train/validation/test splits to further measure stability and split sensitivity.
