@@ -53,20 +53,20 @@ flowchart TD
 
 ---
 
-## 3. Root Cause 2: Upstream Person Action Classifier Bias & Soft-Gating
+## 3. Root Cause 2: Upstream Person Action Classifier Bias & Balanced Projection
 
 ### Diagnosis:
 - The upstream B3 person classifier suffered from severe class imbalance: over 32,500 training crops of `standing` vs only 1,120 crops of `setting` and 2,341 of `jumping`.
 - When a setter crouched or prepared to set, the upstream classifier predicted `falling` or `digging` with 0.0% probability for `setting`.
 - Feeding raw 9-dimensional probability vectors directly into downstream LSTMs caused gradient dominance, misleading the group activity classifier into predicting `r-pass` or `l-pass` instead of `r_set` or `l_set`.
 
-### Solution — Soft-Gating & Balanced Projection:
+### Solution — Balanced Feature Projection:
 We decoupled the 2,061-dimensional input feature into three distinct sub-spaces and balanced their representation capacity:
 $$\mathbf{f}_{\text{vis\_proj}} = \text{ReLU}\left(\text{LN}\left(W_v \mathbf{f}_{\text{vis}} + b_v\right)\right) \in \mathbb{R}^{256} \quad (\text{from } 2048\text{-d ResNet GAP})$$
 $$\mathbf{f}_{\text{act\_proj}} = \text{ReLU}\left(\text{LN}\left(W_a \mathbf{p}_{\text{act}} + b_a\right)\right) \in \mathbb{R}^{32} \quad (\text{from } 9\text{-d biased probabilities})$$
 $$\mathbf{f}_{\text{pos\_proj}} = \text{ReLU}\left(\text{LN}\left(W_s \mathbf{s}_{\text{coord}} + b_s\right)\right) \in \mathbb{R}^{32} \quad (\text{from } 4\text{-d normalized bbox})$$
 $$\mathbf{z}_p = \left[ \mathbf{f}_{\text{vis\_proj}},\; \mathbf{f}_{\text{act\_proj}},\; \mathbf{f}_{\text{pos\_proj}} \right] \in \mathbb{R}^{320}$$
-- **Empirical Impact:** Projected into a 32-d subspace with LayerNorm and non-linearity, the network learns to dynamically soft-gate unreliable action predictions whenever visual features provide strong contrary evidence.
+- **Empirical Impact:** Projected into a 32-d subspace with LayerNorm and ReLU, the network prevents noisy upstream action predictions from dominating the 256-d visual features.
 
 ---
 
@@ -74,14 +74,14 @@ $$\mathbf{z}_p = \left[ \mathbf{f}_{\text{vis\_proj}},\; \mathbf{f}_{\text{act\_
 
 ### Diagnosis:
 - Early implementations of B7 and B8 squeezed player features through two sequential BiLSTMs down to a single 256-dimensional scene state.
-- This discarded the detailed spatial descriptors of individual players, making B7 (82.65%) and B8 (82.42%) underperform the simpler B5 model (84.82%).
+- This discarded the detailed spatial descriptors of individual players, causing early two-stage variants to underperform the simpler B5 model (84.82%).
 
 ### Solution — Hierarchical Multi-Scale Skip Fusion:
 We introduced dual-scale skip connections combining player-level pooled descriptors with scene-level temporal states:
 $$\mathbf{R}_{\text{player\_team}} = \left[ \text{Pool}_{\text{left}}(\mathbf{h}_{\text{player}}),\; \text{Pool}_{\text{right}}(\mathbf{h}_{\text{player}}) \right] \in \mathbb{R}^{2048}$$
 $$\mathbf{R}_{\text{scene\_temporal}} = \sum_{t=1}^{T} \alpha_t \mathbf{h}_{\text{scene}}^{(t)} \in \mathbb{R}^{256}$$
 $$\mathbf{R}_{\text{total}} = \left[ \mathbf{R}_{\text{player\_team}},\; \mathbf{R}_{\text{scene\_temporal}} \right] \in \mathbb{R}^{2304}$$
-- **Empirical Impact:** Restored gradient flow directly to player representations and surged B8 accuracy by **+8.31%**.
+- **Empirical Impact:** B8 reached **90.73%** test accuracy on the official test split (**+5.91%** over B5's 84.82%, and **+1.28%** over B7's 89.45%). Because no isolated ablation study was run, the individual contribution of each component is not isolated and this gain is not attributed to a single component alone.
 
 ---
 

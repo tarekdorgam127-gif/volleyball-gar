@@ -58,7 +58,7 @@ Individual player poses and micro-actions annotated on the keyframe (total: 56,3
 | **B7** | Baseline 7 | `scripts/train_b7.py` | `B7HierarchicalModel` | Two-level Hierarchical BiLSTM (Person LSTM + Global Max/Mean Pool + Scene LSTM, $T=16$) | **89.45%** | 0.8951 |
 | **B8** | Baseline 8 (Proposed) | `scripts/train_b8.py` | `B8TeamHierarchicalModel` | Two-level Team-Wise Hierarchical BiLSTM (Person LSTM + Court-Aware Team Pool + Scene LSTM, $T=16$) | **90.73%** | **0.9107** |
 
-*(Note: Baseline 2 in CVPR 2016 used an SVM baseline which was superseded by B3; Baseline 6 was a two-stage model without team partitioning superseded by B7 & B8. Baseline B8 establishes the top performance among frozen-feature recurrent architectures on ResNet-50, while modern end-to-end spatial transformers in the broader literature reach 94–95%+ as discussed in `docs/FUTURE_VISION.md`).*
+*(Note: Baseline 2 in CVPR 2016 used an SVM baseline which was superseded by B3; Baseline 6 was a two-stage model without team partitioning superseded by B7 & B8. Baseline B8 achieves the highest accuracy among our evaluated baselines on the official split.)*
 
 ---
 

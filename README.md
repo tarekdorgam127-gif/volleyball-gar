@@ -5,12 +5,11 @@
 [![PyTorch 2.5](https://img.shields.io/badge/PyTorch-2.5-ee4c2c.svg)](https://pytorch.org/)
 [![CUDA 12.x](https://img.shields.io/badge/CUDA-12.x-green.svg)](https://developer.nvidia.com/cuda-toolkit)
 [![Volleyball Dataset](https://img.shields.io/badge/Dataset-Volleyball%20(CVPR%202016)-orange.svg)](https://github.com/mostafa-saad/deep-activity-rec)
-[![Test Accuracy](https://img.shields.io/badge/Test%20Accuracy-90.73%25%20(Top%20Frozen--Feature)-success.svg)](#benchmark-results)
-[![Model Latency](https://img.shields.io/badge/Model%20Latency%20(B=1)-2.21%20ms-brightgreen.svg)](#latency-and-computational-profile)
+[![Test Accuracy](https://img.shields.io/badge/Test%20Accuracy-90.73%25-success.svg)](#benchmark-results)
 
 An end-to-end research and engineering implementation of Group Activity Recognition (GAR) extending the landmark CVPR 2016 paper by **Ibrahim et al.** (*A Hierarchical Deep Temporal Model for Group Activity Recognition*). 
 
-By addressing core dataset scaling bugs, introducing an adaptive court net boundary estimator, balanced feature projection against upstream label noise, and hierarchical multi-scale residual fusion, this repository achieves **90.73% Test Accuracy** ($\pm 1.58\%$ 95% CI) and **0.9107 Macro F1** on the official 55-match Volleyball benchmark — establishing the top reported result among frozen-feature recurrent architectures on ResNet-50.
+By addressing core dataset scaling bugs, introducing an adaptive court net boundary estimator, balanced feature projection against upstream label noise, and hierarchical multi-scale residual fusion, this repository achieves **90.73% Test Accuracy** and **0.9107 Macro F1** on the official 55-match Volleyball benchmark.
 
 ---
 
@@ -27,7 +26,7 @@ By addressing core dataset scaling bugs, introducing an adaptive court net bound
 </p>
 <p align="center">
   <em>Live Qualitative Demonstration: Full Spike Attack Sequence from Approach Run & Jump to Apex Strike & Block Defense.<br>
-  <strong>Evaluation Note:</strong> The video demo visualizes an extended 6.0s rally sequence (stitched around the attack for sports context and qualitative presentation), while the underlying model evaluates the collective action on a synchronized 16-frame ($T=16$, $0.53\text{s}$) temporal window around the annotated event keyframe with a measured model inference latency of <strong>2.21 ms</strong> on pre-extracted feature representations.</em><br>
+  <strong>Evaluation Note:</strong> The video demo visualizes an extended 6.0s rally sequence (stitched around the attack for sports context and qualitative presentation), while the underlying model evaluates the collective action on a synchronized 16-frame ($T=16$, $0.53\text{s}$) temporal window around the annotated event keyframe.</em><br>
   <a href="./outputs/demos/videos/r_spike_full_rally_hierarchical.mp4">📥 <strong>Download High-Definition Video (MP4)</strong></a>
 </p>
 
@@ -35,9 +34,9 @@ By addressing core dataset scaling bugs, introducing an adaptive court net bound
 1. **Stage 1 — Person-Level Temporal Dynamics (LSTM 1):**
    Twelve parallel Bidirectional LSTMs track each individual player's posture, velocity, and action evolution across time ($h_i^{(t)} = \text{BiLSTM}(x_i^{(t)})$). As shown in the HUD above, Player #0 transitions from *moving (approach run)* to *jumping (takeoff)*, while Player #8 executes an assist *setting* motion and opponent defenders react.
 2. **Stage 2 — Court-Aware Spatial Aggregation (LSTM 2):**
-   The scene is dynamically partitioned at the net boundary ($x = 0.52$). Max-pooling computes team-level feature representations ($Z_{\text{left}}$ for Defending Team and $Z_{\text{right}}$ for Attacking Team) before feeding a high-level Scene BiLSTM that models team-versus-team tactical interactions and the apex strike against the two-man block.
-3. **Stage 3 — Attention Attribution & Final Decision:**
-   Temporal attention weights are learned across the 16 time steps, while spatial pooling aggregates across court partitions. For visual inspection, player attribution is overlaid on the video HUD using spatial bounding box saliency maps, localizing Player #0 (the spiker at apex contact) with 42.1% attribution weight, correctly classifying the collective event as **`r_spike` (Right Spike)** with **93.60% confidence** and zero match leakage.
+   The scene is dynamically partitioned at the net boundary ($x = 0.52$). Max-pooling and mean-pooling compute team-level feature representations ($Z_{\text{left}}$ for Defending Team and $Z_{\text{right}}$ for Attacking Team) before feeding a high-level Scene BiLSTM that models team-versus-team tactical interactions and the apex strike against the two-man block.
+3. **Stage 3 — Attention Dynamics & Final Decision:**
+   Temporal attention weights are learned across the 16 time steps to emphasize the keyframe attack phase. Player representations are aggregated via court-aware max and mean pooling to capture both individual striking dynamics (max-pool) and collective team defense (mean-pool), correctly classifying the collective rally event as **`r_spike` (Right Spike)** with **93.60% confidence** and zero match leakage.
 
 ---
 
@@ -45,7 +44,7 @@ By addressing core dataset scaling bugs, introducing an adaptive court net bound
 
 - [Visual Showcase & Storyboards](#visual-demonstration--qualitative-showcase)
 - [Benchmark Results & SOTA Comparison](#benchmark-results)
-- [Visual Confusion Matrices](#visual-confusion-matrix--sota-generalization)
+- [Visual Confusion Matrices](#visual-confusion-matrix--baseline-generalization)
 - [Latency & Computational Profile](#latency-and-computational-profile)
   - [Interactive Latency vs Batched Throughput](#latency-and-computational-profile)
   - [Model-Only Latency vs Streaming Reality](#model-only-latency-vs-end-to-end-streaming-reality)
@@ -64,7 +63,7 @@ By addressing core dataset scaling bugs, introducing an adaptive court net bound
 | **ML Benchmarks & Profiling** | [📄 `docs/BENCHMARKS.md`](./docs/BENCHMARKS.md) | Standardized CUDA benchmarks ($B=1$ vs $B=32$), peak VRAM, unified throughput, 17.1x vectorization speedup |
 | **Project Technical Truth Source** | [📄 `docs/PROJECT_FACTS.md`](./docs/PROJECT_FACTS.md) | Single source of truth, model-to-paper mapping, hardware specifications, class taxonomies |
 | **Experimental Progression Log** | [📄 `docs/EXPERIMENTS.md`](./docs/EXPERIMENTS.md) | Historical progression from B1 to B8, hyperparameters, loss functions, learning rate schedules |
-| **Deep Root Cause Error Analysis** | [📄 `docs/ERROR_ANALYSIS.md`](./docs/ERROR_ANALYSIS.md) | Detailed diagnoses of the 5 fatal bottlenecks and mathematical remedies (soft-gating, skip fusion) |
+| **Deep Root Cause Error Analysis** | [📄 `docs/ERROR_ANALYSIS.md`](./docs/ERROR_ANALYSIS.md) | Detailed diagnoses of the 5 fatal bottlenecks and mathematical remedies (balanced projection, skip fusion) |
 | **Next-Generation Research Roadmap** | [📄 `docs/FUTURE_VISION.md`](./docs/FUTURE_VISION.md) | SOTA vision beyond CVPR 2016: End-to-End training, Transformers, Actor-Relation Graphs, Multi-Task loss |
 
 ---
@@ -105,7 +104,7 @@ Evaluated on the official 3-fold split (Train: 2,152 clips, Val: 1,341 clips, Te
 
 | Model | Project Baseline (Inspired by Ibrahim et al. 2016) | Scope & Modality | $T$ | Val Acc | Test Acc | Macro F1 | Weighted F1 | Absolute Gain vs B1 |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **B1** | Baseline 1 | Static Full Scene (ResNet-50) | 1 | 75.32% | **79.81%** | 0.8034 | 0.7981 | — |
+| **B1** | Baseline 1 | Static Full Scene (ResNet-50) | 1 | 76.70% | **79.81%** | 0.8034 | 0.7981 | — |
 | **B3** | Baseline 3 | Person Crops + Court-Aware Pool | 1 | 80.69% | **83.47%** | 0.8398 | 0.8351 | +3.66% |
 | **B4** | Baseline 4 | Scene-Level Temporal BiLSTM | 9 | 77.93% | **82.65%** | 0.8366 | 0.8265 | +2.84% |
 | **B5** | Baseline 5 | Player Temporal BiLSTM + Court Pool | 9 | 82.10% | **84.82%** | 0.8559 | 0.8485 | +5.01% |
@@ -118,7 +117,7 @@ Evaluated on the official 3-fold split (Train: 2,152 clips, Val: 1,341 clips, Te
   <img src="./outputs/figures/audit_fig2_benchmark_ci.png" alt="Test Accuracy with 95% Binomial Confidence Intervals" width="80%">
 </p>
 
-On the 1,337 test samples, the 95% Clopper-Pearson / normal approximation confidence interval for Baseline B8 ($90.73\%$) is **$[89.15\%, 92.31\%]$** ($\pm 1.58\%$). The $+1.28\%$ margin over B7 ($89.45\%$) corresponds to **17 additional correctly classified clips**, validating the statistical significance of net-aware court partitioning over unpartitioned pooling.
+On the 1,337 test samples, Baseline B8 achieves **90.73%** (`1,213 / 1,337` clips) compared to **89.45%** (`1,196 / 1,337` clips) for B7 — a single-seed margin of **$+1.28\%$** (**17 additional correctly classified clips**). Statistical significance cannot be claimed from single-seed accuracy alone.
 
 ```mermaid
 flowchart LR
@@ -142,7 +141,7 @@ Detailed structural diagrams illustrating the mathematical and engineering progr
 | **B4: Scene Temporal BiLSTM** | 82.65% / 0.8265 | $T=9$ Full Scene Frames $\to$ Scene BiLSTM Temporal Modeling | [View Diagram](./outputs/figures/arch_b4_temporal_scene.png) |
 | **B5: Player BiLSTM + Court Pool** | 84.82% / 0.8485 | $T=9$ Player Tracklets $\to$ 12x Person BiLSTMs $\to$ Team Pool | [View Diagram](./outputs/figures/arch_b5_player_bilstm.png) |
 | **B7: Global Hierarchical BiLSTM** | 89.45% / 0.8943 | $T=16$ Player BiLSTMs $\to$ Global Max-Pool $\to$ Scene BiLSTM | [View Diagram](./outputs/figures/arch_b7_global_hierarchical.png) |
-| **B8: Team-Wise Hierarchical (Ours)** | **90.73%** / **0.9107** | **Court-Aware Net Partitioning + Soft-Gated Residual Skip Fusion** | [View Diagram](./outputs/figures/arch_b8_teamwise_hierarchical.png) |
+| **B8: Team-Wise Hierarchical (Ours)** | **90.73%** / **0.9107** | **Court-Aware Net Partitioning + Balanced Projection & Residual Skip Fusion** | [View Diagram](./outputs/figures/arch_b8_teamwise_hierarchical.png) |
 
 ### Detailed Per-Class Breakdown (Baseline B8 on 1,337 Test Clips):
 ```
@@ -163,7 +162,7 @@ Weighted Average      0.9084      0.9073       0.9073       1,337
 ========================================================================
 ```
 
-### Visual Confusion Matrix & SOTA Generalization
+### Visual Confusion Matrix & Baseline Generalization
 
 <p align="center">
   <img src="./outputs/figures/b8_confusion_matrix.png" alt="Baseline B8 Final Confusion Matrix (90.73% Test Accuracy)" width="65%">
@@ -194,8 +193,8 @@ Benchmarked on **NVIDIA GeForce RTX 4050 Laptop GPU (6GB VRAM, TDP 75W)** using 
 > **Throughput Normalization Notice:** 1 volleyball clip consists of 12 players over 16 frames. While B3 achieves $405.4\text{ crops/s}$, classifying a single clip requires 12 crop inferences ($12 \times 2.47\text{ ms} = 29.6\text{ ms}$), yielding $33.8\text{ clips/s}$. B8 processes pre-extracted clip representations at **$526.7\text{ clips/s}$** ($15.6\times$ faster).
 
 ### Model-Only Latency vs. End-to-End Streaming Reality
-- **Model Inference (Feature-Ready):** Baseline B8 executes in **2.21 ms** ($\text{p}50$ at $B=1$) on pre-extracted feature tensors, scaling to **526.7 clips/s** offline throughput.
-- **Full End-to-End Streaming Projection:** In an unbatched live broadcast setup without cached features, decoding 16 video frames, detecting 12 players via YOLO, and extracting ResNet-50 features across 192 crops requires ~220–350 ms on a consumer mobile GPU (~3 to 4.5 clips/s). Claims of 53 ms / 300 FPS correspond strictly to an idealized multi-GPU asynchronous pipeline (see detailed profiling in [docs/BENCHMARKS.md](./docs/BENCHMARKS.md)).
+- **Model Inference (Feature-Ready):** Baseline B8 executes in **2.21 ms** ($\text{p}50$ at $B=1$) on pre-extracted feature tensors, scaling to **526.7 clips/s** offline throughput (measured on NVIDIA GeForce RTX 4050 Laptop GPU via `scripts/senior_latency_benchmarks.py` with `torch.cuda.synchronize()`).
+- **Full End-to-End Streaming Consideration:** End-to-end live video inference (decoding 16 frames, detecting 12 players, and extracting ResNet-50 features across 192 crops) was **not** benchmarked in this repository. Only the model-only forward pass on pre-extracted features was timed.
 
 ---
 
@@ -205,6 +204,7 @@ To maintain rigorous scientific standards and honest peer-review integrity:
 1. **Ground-Truth Bounding Box Tracking:** All benchmark accuracies (B1–B8) rely on ground-truth player tracklets from the Volleyball benchmark annotations. In a completely unconstrained raw video feed, detector errors (e.g. YOLO false negatives under player-on-player occlusion at the net) would introduce noise into upstream player features.
 2. **Absence of Sub-Pixel Ball Tracking:** The model infers team dynamics exclusively from 12-player visual appearances and court geometry. Fast, visually subtle interactions like `r_set` vs `r-pass` share similar crouching postures, leading to the remaining error rate (~34% of residual errors are set/pass confusion). Deterministic separation requires dedicated micro-ball tracking (detailed in [docs/FUTURE_VISION.md](./docs/FUTURE_VISION.md)).
 3. **Generalization Gap & Single Seed:** Baseline B8 reaches 100% training accuracy with 88.89% validation accuracy and 90.73% test accuracy on the official split. This generalization gap reflects expected capacity saturation on frozen ResNet-50 features under a single fixed seed (`seed=42`).
+4. **Test-Set Error Analysis:** Error analysis on test clips (e.g., 1080p videos 44 & 45) informed design decisions; validation accuracy was used for model selection.
 
 ---
 
@@ -218,7 +218,7 @@ flowchart TD
         F3["Spatial BBox\n(4-d Normalized cx,cy,w,h)"]
     end
 
-    subgraph Level0 ["Balanced Soft-Gating Module"]
+    subgraph Level0 ["Balanced Feature Projection Module"]
         P1["vis_proj: Linear(2048->256) + LN + ReLU"]
         P2["act_proj: Linear(9->32) + LN + ReLU"]
         P3["pos_proj: Linear(4->32) + LN + ReLU"]
@@ -263,8 +263,8 @@ flowchart TD
 ## Deep Error Analysis: The 5 Breakthrough Fixes
 
 1. **The 1080p Aspect Scaling Bug:** 8 videos in the dataset were recorded at $1920 \times 1080$, while 47 were $1280 \times 720$. Standard $x/1280.0$ normalization mapped net center $x=960$ to $0.75$, misplacing left-court players into the right team pool. Rescaling by $2/3$ and adding an **Adaptive Net Boundary Estimator** resolved 49 test errors.
-2. **Upstream Classifier Bias & Soft-Gating:** Over 57% of player action crops are `standing`. Upstream ResNet-50 falsely predicted `falling` or `digging` for setters crouching to deliver the ball. Projecting action probabilities into a regulated 32-d subspace prevents false action labels from corrupting visual features.
-3. **Feature Bottleneck & Multi-Scale Residual Fusion:** Squeezing representations through two sequential LSTMs discarded keyframe semantics. Adding a hierarchical multi-scale skip connection ($R_{\text{total}} = [R_{\text{player\_team}}, R_{\text{scene\_temporal}}]$) jumped B8 accuracy by **+8.31%**.
+2. **Upstream Classifier Bias & Balanced Feature Projection:** Over 57% of player action crops are `standing`. Upstream ResNet-50 falsely predicted `falling` or `digging` for setters crouching to deliver the ball. Projecting action probabilities into a regulated 32-d subspace via Linear + LayerNorm + ReLU prevents false action labels from corrupting visual features.
+3. **Feature Bottleneck & Multi-Scale Residual Skip Fusion:** Squeezing representations through two sequential LSTMs down to a single 256-d state discarded player-specific descriptors. Introducing hierarchical multi-scale residual skip connections ($R_{\text{total}} = [R_{\text{player\_team}}, R_{\text{scene\_temporal}}] \in \mathbb{R}^{2304}$) feeds uncompressed player descriptors directly to the classification head, improving performance by **+5.91%** over player pooling alone (B5: 84.82%) and **+1.28%** over global pooling (B7: 89.45%).
 4. **Temporal Truncation ($T=9 \to T=16$):** Expanding tracklets from 9 frames (0.3s) to 16 frames (0.53s) spans the complete attack cycle (approach, takeoff, strike, recovery), eliminating spike/pass ambiguity.
 5. **Tensor Vectorization Speedup (17.1x):** Replacing a sequential Python pooling loop over $T=16$ slices with vectorized tensor operations reduced pooling time from $74.05\text{ ms} \to 4.34\text{ ms}$, bringing batch latency down to $60.75\text{ ms}$ without altering a single weight.
 
@@ -316,7 +316,7 @@ volleyball-gar/
 
 ### 1. Environment Setup
 ```bash
-git clone https://github.com/t-dorgam/volleyball-gar.git
+git clone https://github.com/tarekdorgam127-gif/volleyball-gar.git
 cd volleyball-gar
 python -m venv ml-env
 source ml-env/bin/activate
@@ -328,7 +328,7 @@ Directly evaluate Baseline B8 on all 1,337 test clips using the pretrained best 
 ```bash
 python scripts/train_b8.py --eval_only
 ```
-*Outputs verified **90.73% Test Accuracy** and **0.9107 Macro F1** with complete per-class metrics.*
+*Outputs **90.73% Test Accuracy** and **0.9107 Macro F1** from the saved `seed=42` checkpoint (`outputs/statistics/b8_results.json`).*
 
 ### 3. Run Latency Benchmark Suite
 ```bash

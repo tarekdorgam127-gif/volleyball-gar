@@ -49,25 +49,20 @@ A critical distinction must be drawn between **Model-Only Recurrent Inference** 
 - **Scope:** Ingests pre-computed ResNet-50 visual features ($2048\text{-d}$), action distributions ($9\text{-d}$), and bounding boxes ($4\text{-d}$) for 12 players across $T=16$ frames, running balanced projection, dual BiLSTMs, and court-aware classification.
 - **Throughput:** **$526.7\text{ clips/second}$** when feature representations are cached or pre-computed.
 
-### B. Full End-to-End Pipeline Projection (Raw Video to Activity)
-In a real-world unbatched streaming broadcast deployment (from raw 720p/1080p MP4 stream to final classification):
+### B. Full End-to-End Pipeline Consideration (Raw Video to Activity)
+In a real-world unbatched streaming broadcast deployment (from raw 720p/1080p MP4 stream to final classification), the 2.21 ms B8 forward pass is only the final stage:
 
 ```mermaid
 flowchart LR
-    A["1. Video Decoding\n(PyAV / OpenCV 16 frms)\n~15 - 25 ms"] --> B["2. Multi-Player Detection\n(YOLOv8-N / ByteTrack)\n~20 - 35 ms"]
-    B --> C["3. 192 Player Crops\n(12 actors x 16 frms)\nResNet-50: ~180 - 280 ms"]
-    C --> D["4. B8 Model Inference\n(Team BiLSTM)\n2.2 ms"]
-    D --> E["Realistic Sequential E2E:\n~220 - 350 ms\n(~3 - 4.5 Clips/s)"]
+    A["1. Video Decoding\n(PyAV / OpenCV 16 frms)\nNot benchmarked"] --> B["2. Multi-Player Detection\n(Detector / Tracker)\nNot benchmarked"]
+    B --> C["3. 192 Player Crops\n(12 actors x 16 frms)\nResNet-50 extraction\nNot benchmarked E2E"]
+    C --> D["4. B8 Model Inference\n(Team BiLSTM)\n2.21 ms (measured B=1)"]
     style D fill:#2ecc71,stroke:#27ae60,stroke-width:2px,color:#fff
-    style E fill:#e67e22,stroke:#d35400,stroke-width:2px,color:#fff
 ```
 
-> [!WARNING]
-> **Engineering Reality Check on "300 FPS" Claims:**
-> Each 16-frame clip contains 12 active players, totaling **192 distinct crop patches**. 
-> - A single ResNet-50 forward pass takes ~2.5 ms per batch of crops on mobile RTX 4050. Passing 192 crops sequentially or in small batches requires **~180–280 ms** on consumer GPU hardware.
-> - Therefore, true sequential live-stream inference takes **~250–350 ms per clip** (~3 to 4 clips per second).
-> - Claims of "300 FPS / 53 ms total E2E" represent an **idealized, heavily pipelined asynchronous multi-stream setup** (where frame decoding and CNN feature extraction run on separate dedicated NVDEC/CUDA worker streams in parallel). On a single unified edge GPU without pipeline overlap, the CNN feature extraction stage is the dominant computational bottleneck (accounting for >80% of total latency).
+> [!NOTE]
+> **Scope of Measured Benchmarks:**
+> Only the **model-only** forward passes (B1–B8) were timed in `scripts/senior_latency_benchmarks.py` on an NVIDIA GeForce RTX 4050 Laptop GPU using `torch.cuda.synchronize()`. End-to-end streaming stages (video decoding, multi-player detection, and extracting ResNet-50 features for 192 crops per 16-frame clip) were **not** benchmarked end-to-end in this repository.
 
 ---
 

@@ -1,11 +1,11 @@
 """
 Baseline B8 Training & Evaluation Script — scripts/train_b8.py
 
-Hierarchical Deep Temporal Model with Team-Wise Pooling (CVPR 2016).
+Team-Wise Hierarchical Deep Temporal Model (inspired by Ibrahim et al., CVPR 2016).
 Combines Person-Level BiLSTM + Team-Wise (Court-Aware) Pooling per frame + Scene-Level BiLSTM.
 
 Usage:
-    /home/t-dorgam/ml-env/bin/python scripts/train_b8.py
+    python scripts/train_b8.py
 
 Outputs:
     checkpoints/b8_team_hierarchical_lstm_best.pth
@@ -221,10 +221,32 @@ def main():
         print(f"  → {checkpoint_path}")
         if not os.path.exists(checkpoint_path):
             raise FileNotFoundError(f"Checkpoint not found at: {checkpoint_path}")
-        ckpt = torch.load(checkpoint_path, map_location=device)
-        best_state = ckpt.get("model_state", ckpt)
-        best_val_acc = ckpt.get("val_acc", 0.8889)
-        best_epoch = ckpt.get("epoch", 18)
+        ckpt = torch.load(checkpoint_path, map_location=device, weights_only=False)
+        if isinstance(ckpt, dict):
+            best_state = ckpt.get("model_state", ckpt)
+            best_val_acc = ckpt.get("val_acc")
+            best_epoch = ckpt.get("epoch")
+        else:
+            best_state = ckpt
+            best_val_acc = None
+            best_epoch = None
+
+        if best_val_acc is None or best_epoch is None:
+            results_json = os.path.join(CFG["stats_dir"], "b8_results.json")
+            if os.path.exists(results_json):
+                with open(results_json) as f_res:
+                    res_data = json.load(f_res)
+                    if best_val_acc is None:
+                        best_val_acc = res_data.get("best_val_acc")
+                    if best_epoch is None:
+                        best_epoch = res_data.get("best_epoch")
+
+        if best_val_acc is None or best_epoch is None:
+            raise ValueError(
+                f"Missing 'val_acc' or 'epoch' in both checkpoint ({checkpoint_path}) "
+                f"and results JSON ({os.path.join(CFG['stats_dir'], 'b8_results.json')})."
+            )
+
         print(f"  Loaded model from epoch {best_epoch} with Val Acc: {best_val_acc*100:.2f}%")
     else:
         train_ds = B8ClipDataset(str(train_pt))
