@@ -114,8 +114,8 @@ All items below are **planned / not evaluated** and represent future engineering
 
 1. **End-to-End Training & Full Video-to-Classification Latency** *(planned / not evaluated)*:
    - Replace frozen ResNet-50 feature extraction with end-to-end joint training of the visual backbone and temporal hierarchy, and measure full end-to-end latency from raw video decoding and player detection/tracking through final group activity classification.
-2. **CVPR 2018 GNN-Based Baseline** *(planned / not evaluated)*:
-   - Implement a Graph Neural Network (GNN) baseline following the CVPR 2018 group activity recognition paper *(citation title and authors pending confirmation — `[CVPR 2018 GNN Paper — Title & Authors TBD]`)*.
+2. **Hierarchical Relational Networks (Ibrahim and Mori, ECCV 2018), planned / not evaluated:**
+   - Implement a Graph Neural Network (GNN) baseline following: Mostafa S. Ibrahim and Greg Mori, *"Hierarchical Relational Networks for Group Activity Recognition and Retrieval"*, ECCV 2018.
 3. **Capacity-Matched Head Ablation** *(planned / not evaluated)*:
    - Conduct a controlled ablation study using a capacity-matched classification head on the same official split and random seeds to isolate the individual contribution of multi-scale residual fusion from parameter count differences.
 4. **Extended Multi-Seed & Multi-Split Evaluation** *(planned / not evaluated)*:
