@@ -7,6 +7,8 @@ Supports:
 
 Expected input JSON format (list of dicts or dict keyed by clip_id):
   [{"clip_id": "4_94540", "video_id": "4", "pred": 1, "target": 1}, ...]
+
+Status: Not yet executed on saved per-clip predictions (outputs/predictions/ is empty).
 """
 
 import argparse

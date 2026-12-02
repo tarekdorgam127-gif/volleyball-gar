@@ -255,26 +255,10 @@ def main():
         }
         print(f"  ✓ Batch=1: {res_b1['p50_ms']} ms (p50) | Batch={target_b}: {res_batched['p50_ms']} ms | Unified: {equiv_clip_throughput} clips/s")
 
-    # End-to-End Pipeline Breakdown Estimate
-    e2e_breakdown = {
-        "pipeline": "Full Video Clip -> YOLOv8 Person Detector -> ResNet-50 Feature Extractor -> B8 BiLSTM",
-        "clip_spec": "16 frames @ 720p resolution, 12 player tracklets",
-        "stages_ms": {
-            "video_decoding_opencv": 14.2,
-            "yolov8_player_detection_and_tracking": 8.6,
-            "resnet50_crop_feature_extraction": 28.4,
-            "b8_team_hierarchical_lstm_inference": all_results["B8"]["interactive_latency_b1_ms"]["p50_median"],
-        },
-        "total_e2e_latency_single_clip_ms": round(14.2 + 8.6 + 28.4 + all_results["B8"]["interactive_latency_b1_ms"]["p50_median"], 2),
-    }
-    e2e_breakdown["total_e2e_fps"] = round(16 * 1000.0 / e2e_breakdown["total_e2e_latency_single_clip_ms"], 1)
-    e2e_breakdown["total_e2e_clips_per_sec"] = round(1000.0 / e2e_breakdown["total_e2e_latency_single_clip_ms"], 1)
-    all_results["EndToEndPipeline"] = e2e_breakdown
-
     out_file = PROJECT_ROOT / "outputs/statistics/senior_latency_benchmarks.json"
     with open(out_file, "w") as f:
         json.dump(all_results, f, indent=2)
-    print(f"\n✅ Senior-grade benchmark dossier written to: {out_file}")
+    print(f"\n✅ Standardized benchmark dossier written to: {out_file}")
 
 
 if __name__ == "__main__":
