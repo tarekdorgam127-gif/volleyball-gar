@@ -20,7 +20,7 @@ flowchart TD
     E2["2. 256-d Feature Bottleneck\n(Loss of Keyframe Semantics)"] --> S2["Fix: Hierarchical Multi-Scale\nResidual Skip Fusion"]
     E3["3. Upstream Classifier Bias\n(Overconfident Action Noise)"] --> S3["Fix: Balanced Feature Projection\n(2048->256, 9->32, 4->32)"]
     E4["4. Temporal Truncation\n(T=9 Missed Complete Attack Cycle)"] --> S4["Fix: Extended Window T=16\n(Approach to Strike to Recovery)"]
-    E5["5. Nested Loop Overhead\n(2,048 CUDA Kernels/Batch)"] --> S5["Fix: Tensor Vectorization\n(17.1x Pooling Speedup)"]
+    E5["5. Nested Loop Overhead\n(2,048 CUDA Kernels/Batch)"] --> S5["Fix: Vectorized Temporal Pooling"]
     
     S1 --> OUT["★ Baseline B8 Cumulative Progression:\nTest Acc: 90.73% | Macro F1: 0.9107"]
     S2 --> OUT
@@ -56,7 +56,7 @@ flowchart TD
 ## 3. Root Cause 2: Upstream Person Action Classifier Bias & Balanced Projection
 
 ### Diagnosis:
-- The upstream B3 person classifier suffered from severe class imbalance: over 32,500 training crops of `standing` vs only 1,120 crops of `setting` and 2,341 of `jumping`.
+- The upstream B3 person classifier suffered from severe class imbalance (`outputs/statistics/action_distribution.csv`): `17,312` training crops of `standing` (`68.70%`; `38,686` total / `68.68%`) vs only `610` training crops of `setting` (`2.42%`; `1,332` total) and `151` of `jumping` (`0.60%`; `341` total).
 - When a setter crouched or prepared to set, the upstream classifier predicted `falling` or `digging` with 0.0% probability for `setting`.
 - Feeding raw 9-dimensional probability vectors directly into downstream LSTMs caused gradient dominance, misleading the group activity classifier into predicting `r-pass` or `l-pass` instead of `r_set` or `l_set`.
 
@@ -105,7 +105,7 @@ $$\mathbf{R}_{\text{total}} = \left[ \mathbf{R}_{\text{player\_team}},\; \mathbf
 ### Solution:
 - Vectorized the pooling across $(K, T, D)$ tensor dimensions simultaneously:
   $$\mathbf{L}_{\text{max}} = \max_{k \in \text{Left}} \mathbf{h}_{k, t, :}, \quad \mathbf{L}_{\text{mean}} = \frac{1}{|K_{\text{left}}|} \sum_{k \in \text{Left}} \mathbf{h}_{k, t, :}$$
-- **Empirical Impact:** Pooling duration dropped from **$74.05\text{ ms} \to 4.34\text{ ms}$** (**$17.1\times$ speedup**), bringing total batch latency from $151.39\text{ ms} \to 60.75\text{ ms}$ with **$0.0$** numerical difference.
+- **Empirical Impact:** Vectorizing over $T=16$ reduced `Batch=32` latency from $151.39\text{ ms}$ (`outputs/statistics/latency_benchmarks.json`) to $60.75\text{ ms}$ (`outputs/statistics/senior_latency_benchmarks.json`).
 
 ---
 

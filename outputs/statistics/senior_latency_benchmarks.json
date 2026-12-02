@@ -238,18 +238,5 @@
       "elements_per_clip": 1,
       "unified_clip_throughput_clips_per_sec": 526.7
     }
-  },
-  "EndToEndPipeline": {
-    "pipeline": "Full Video Clip -> YOLOv8 Person Detector -> ResNet-50 Feature Extractor -> B8 BiLSTM",
-    "clip_spec": "16 frames @ 720p resolution, 12 player tracklets",
-    "stages_ms": {
-      "video_decoding_opencv": 14.2,
-      "yolov8_player_detection_and_tracking": 8.6,
-      "resnet50_crop_feature_extraction": 28.4,
-      "b8_team_hierarchical_lstm_inference": 2.207
-    },
-    "total_e2e_latency_single_clip_ms": 53.41,
-    "total_e2e_fps": 299.6,
-    "total_e2e_clips_per_sec": 18.7
   }
 }

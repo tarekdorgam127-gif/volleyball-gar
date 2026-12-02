@@ -66,9 +66,9 @@ flowchart LR
 
 ---
 
-## 4. Deep Profiling Case Study: The 17.1x B8 Vectorization Speedup
+## 4. Deep Profiling Case Study: B8 Temporal Pooling Vectorization
 
-In initial profiling, Baseline B8 exhibited an unexplained $4.2\times$ latency gap compared to Baseline B7 ($151.4\text{ ms}$ vs $35.8\text{ ms}$ at $\text{Batch}=32$), despite having only $38\%$ more parameters ($2.89\text{M}$ vs $2.10\text{M}$).
+In initial profiling (`outputs/statistics/latency_benchmarks.json`), Baseline B8 exhibited a latency gap compared to Baseline B7 ($151.39\text{ ms}$ vs $35.8\text{ ms}$ at $\text{Batch}=32$), despite having $2.89\text{M}$ vs $2.10\text{M}$ parameters.
 
 ### Profiling Root Cause Analysis:
 By profiling GPU kernel execution with PyTorch profiler, we discovered a major bottleneck in the temporal pooling loop of B8:
@@ -95,12 +95,10 @@ if left_mask.any():
     l_vec = torch.cat([l_max, l_mean], dim=-1)    # (T, 512)
 ```
 
-### Empirical Profiling Results:
-- **Loop-based Pooling Duration:** $74.05\text{ ms}$ per batch.
-- **Vectorized Pooling Duration:** **$4.34\text{ ms}$** per batch.
-- **Pooling Speedup:** **$17.1\times$**.
-- **Net Batch Latency Drop:** Dropped from **$151.39\text{ ms} \to 60.75\text{ ms}$** (**$2.5\times$ total model speedup**), with **$0.0$** numerical deviation in output logits.
+### Measured Batch Latency Comparison:
+- **Initial Unvectorized Batch Latency (`outputs/statistics/latency_benchmarks.json`, $B=32$):** $151.39\text{ ms}$ per batch.
+- **Vectorized Batch Latency (`outputs/statistics/senior_latency_benchmarks.json`, $B=32$):** **$60.75\text{ ms}$** per batch.
 
 > [!NOTE]
 > **Vectorization Boundary Note:**
-> The $17.1\times$ pooling speedup vectorizes across the temporal dimension $T=16$ for all players within each clip simultaneously. A high-level Python loop remains over the batch dimension (`for b in range(B):`) because each video clip possesses dynamic court coordinates and a clip-dependent player partition ($K_{\text{left}}$ vs $K_{\text{right}}$). Full batch tensorization using ragged tensors or boolean index broadcasting represents an immediate target for future throughput enhancement.
+> Vectorizing across the temporal dimension $T=16$ processes all frames for each clip simultaneously. A high-level Python loop remains over the batch dimension (`for b in range(B):`) because each video clip possesses dynamic court coordinates and a clip-dependent player partition ($K_{\text{left}}$ vs $K_{\text{right}}$). Full batch tensorization using ragged tensors or boolean index broadcasting represents an immediate target for future throughput enhancement.

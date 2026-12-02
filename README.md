@@ -60,7 +60,7 @@ By addressing core dataset scaling bugs, introducing an adaptive court net bound
 | Technical Dossier | Direct Link | Key Focus & Contents |
 | :--- | :---: | :--- |
 | **Dataset Reference & EDA** | [📄 `docs/DATASET.md`](./docs/DATASET.md) | 55 videos, 4,830 clips, 1080p resolution fix, geometric bbox statistics, class distributions |
-| **ML Benchmarks & Profiling** | [📄 `docs/BENCHMARKS.md`](./docs/BENCHMARKS.md) | Standardized CUDA benchmarks ($B=1$ vs $B=32$), peak VRAM, unified throughput, 17.1x vectorization speedup |
+| **ML Benchmarks & Profiling** | [📄 `docs/BENCHMARKS.md`](./docs/BENCHMARKS.md) | Standardized CUDA benchmarks ($B=1$ vs $B=32$), peak VRAM, unified throughput, temporal pooling vectorization |
 | **Project Technical Truth Source** | [📄 `docs/PROJECT_FACTS.md`](./docs/PROJECT_FACTS.md) | Single source of truth, model-to-paper mapping, hardware specifications, class taxonomies |
 | **Experimental Progression Log** | [📄 `docs/EXPERIMENTS.md`](./docs/EXPERIMENTS.md) | Historical progression from B1 to B8, hyperparameters, loss functions, learning rate schedules |
 | **Deep Root Cause Error Analysis** | [📄 `docs/ERROR_ANALYSIS.md`](./docs/ERROR_ANALYSIS.md) | Detailed diagnoses of the 5 fatal bottlenecks and mathematical remedies (balanced projection, skip fusion) |
@@ -119,12 +119,14 @@ Evaluated on the official 3-fold split (Train: 2,152 clips, Val: 1,341 clips, Te
 
 On the 1,337 test samples (single `seed=42`), Baseline B8 achieves **90.73%** (`1,213 / 1,337` clips) compared to **89.45%** (`1,196 / 1,337` clips) for B7 — a margin of **$+1.28\%$** (**17 additional correctly classified clips**).
 
-To assess stability across random initializations on the same official split (`seeds: 42, 123, 456`; `28 epochs` per run; `outputs/statistics/multi_seed_results.json`):
+To assess stability across random initializations on the same official split (`seeds: 42, 123, 456`; `28 epochs` per run; `outputs/statistics/multi_seed_results.json`) — note that `seed=42` here (`91.47%` B8, `90.50%` B7) differs from the `seed=42` headline (`90.73%` B8, `89.45%` B7) because `train_b8.py`/`train_b7.py` use `30` epochs with `patience=10` early stopping whereas `run_multi_seed_experiments.py` runs a fixed `28`-epoch cosine schedule:
 
-| Model | Test Accuracy (Mean ± Std) | Macro F1 (Mean ± Std) | Mean Delta (B8 vs B7) |
-| :--- | :---: | :---: | :---: |
-| **B7** | **89.85% ± 0.81%** | **0.8999 ± 0.0099** | — |
-| **B8** | **91.05% ± 0.37%** | **0.9155 ± 0.0034** | **+1.20%** |
+| Seed / Summary | B7 Test Acc | B7 Macro F1 | B8 Test Acc | B8 Macro F1 | Delta (B8 vs B7) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `seed=42` | 90.50% | 0.9087 | 91.47% | 0.9198 | +0.97% |
+| `seed=123` | 88.71% | 0.8860 | 91.10% | 0.9153 | +2.39% |
+| `seed=456` | 90.35% | 0.9050 | 90.58% | 0.9115 | +0.22% |
+| **Mean ± Std** | **89.85% ± 0.81%** | **0.8999 ± 0.0099** | **91.05% ± 0.37%** | **0.9155 ± 0.0034** | **+1.20%** |
 
 Test set was used descriptively; error analysis on test clips informed design decisions, so this shows stability across seeds, not independent confirmation. Formal paired statistical testing (McNemar / video-level bootstrap via `scripts/compare_baselines.py`) was not run because per-clip test predictions were not saved.
 
@@ -272,10 +274,10 @@ flowchart TD
 ## Deep Error Analysis: The 5 Breakthrough Fixes
 
 1. **The 1080p Aspect Scaling Bug:** 8 videos in the dataset were recorded at $1920 \times 1080$, while 47 were $1280 \times 720$. Standard $x/1280.0$ normalization mapped net center $x=960$ to $0.75$, misplacing left-court players into the right team pool. Rescaling by $2/3$ and adding an **Adaptive Net Boundary Estimator** resolved 49 test errors.
-2. **Upstream Classifier Bias & Balanced Feature Projection:** Over 57% of player action crops are `standing`. Upstream ResNet-50 falsely predicted `falling` or `digging` for setters crouching to deliver the ball. Projecting action probabilities into a regulated 32-d subspace via Linear + LayerNorm + ReLU prevents false action labels from corrupting visual features.
+2. **Upstream Classifier Bias & Balanced Feature Projection:** 68.68% of all player action crops (`38,686 / 56,327`; `68.70%` / `17,312` in train) are `standing`. Upstream ResNet-50 falsely predicted `falling` or `digging` for setters crouching to deliver the ball. Projecting action probabilities into a regulated 32-d subspace via Linear + LayerNorm + ReLU prevents false action labels from corrupting visual features.
 3. **Feature Bottleneck & Multi-Scale Residual Skip Fusion:** Squeezing representations through two sequential LSTMs down to a single 256-d state discarded player-specific descriptors. Introducing hierarchical multi-scale residual skip connections ($R_{\text{total}} = [R_{\text{player\_team}}, R_{\text{scene\_temporal}}] \in \mathbb{R}^{2304}$) feeds uncompressed player descriptors directly to the classification head, improving performance by **+5.91%** over player pooling alone (B5: 84.82%) and **+1.28%** over global pooling (B7: 89.45%).
 4. **Temporal Truncation ($T=9 \to T=16$):** Expanding tracklets from 9 frames (0.3s) to 16 frames (0.53s) spans the complete attack cycle (approach, takeoff, strike, recovery), eliminating spike/pass ambiguity.
-5. **Tensor Vectorization Speedup (17.1x):** Replacing a sequential Python pooling loop over $T=16$ slices with vectorized tensor operations reduced pooling time from $74.05\text{ ms} \to 4.34\text{ ms}$, bringing batch latency down to $60.75\text{ ms}$ without altering a single weight.
+5. **Tensor Vectorization Speedup:** Replacing a sequential Python pooling loop over $T=16$ slices with vectorized tensor operations reduced $B=32$ batch latency from $151.39\text{ ms}$ (`outputs/statistics/latency_benchmarks.json`) to $60.75\text{ ms}$ (`outputs/statistics/senior_latency_benchmarks.json`).
 
 ---
 
