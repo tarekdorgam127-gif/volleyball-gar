@@ -5,7 +5,7 @@ Fine-tunes ResNet-50 on 8-class Group Activity Recognition (scene-level).
 Logs train/val metrics each epoch, saves best checkpoint, evaluates on test set.
 
 Usage:
-    /home/t-dorgam/ml-env/bin/python scripts/train_b1.py
+    python scripts/train_b1.py
 
 Outputs:
     checkpoints/b1_resnet50_best.pth    ← best val-accuracy checkpoint

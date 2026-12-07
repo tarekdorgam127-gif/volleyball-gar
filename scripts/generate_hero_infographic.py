@@ -163,12 +163,6 @@ def create_hero_infographic():
     plt.savefig(str(out_file), bbox_inches='tight', facecolor=fig.get_facecolor(), dpi=150)
     plt.close()
 
-    # Also copy to docs/outputs/figures and brain artifacts
-    brain_fig_dir = Path("/home/t-dorgam/.gemini/antigravity/brain/2535eae5-2f44-489a-9faf-713bd89be978/figures")
-    brain_fig_dir.mkdir(parents=True, exist_ok=True)
-    import shutil
-    shutil.copy(str(out_file), str(brain_fig_dir / "model_pipeline_hero.png"))
-
     print(f"✅ Hero infographic successfully generated at: {out_file}")
 
 if __name__ == "__main__":

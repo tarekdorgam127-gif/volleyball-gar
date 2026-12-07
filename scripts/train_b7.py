@@ -4,7 +4,7 @@ Baseline B7 Training & Evaluation Script — scripts/train_b7.py
 Trains and evaluates B7HierarchicalModel (Player-Level LSTM + Scene-Level LSTM).
 
 Usage:
-    /home/t-dorgam/ml-env/bin/python scripts/train_b7.py
+    python scripts/train_b7.py
 """
 
 import os

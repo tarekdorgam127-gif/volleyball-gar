@@ -23,5 +23,5 @@ models/*.pt
 .vscode/
 .idea/
 
-# Personal ownership & private interview guides (local only, do not track)
+# Local documentation directory (do not track)
 docs/ownership/

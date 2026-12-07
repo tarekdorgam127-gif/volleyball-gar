@@ -5,7 +5,7 @@ Temporal Model with Image Features (Scene-Level LSTM).
 Trains B4SceneLSTM on ResNet-50 feature sequences extracted by scripts/extract_b4_features.py.
 
 Usage:
-    /home/t-dorgam/ml-env/bin/python scripts/train_b4.py
+    python scripts/train_b4.py
 
 Outputs:
     checkpoints/b4_scene_lstm_best.pth    ← best val-accuracy checkpoint

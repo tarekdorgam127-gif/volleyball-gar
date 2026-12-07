@@ -96,6 +96,8 @@ Our model dynamically computes spatio-temporal attention across all 12 players o
 | **Right Winpoint (`r_winpoint`)** | [View Storyboard](./outputs/demos/figures/r_winpoint_4_41445_storyboard.png) | [View Attention](./outputs/demos/heatmaps/r_winpoint_4_41445_attention.png) | [Watch MP4 (91.2% Conf)](./outputs/demos/videos/r_winpoint_4_41445.mp4) |
 | **Left Winpoint (`l_winpoint`)** | [View Storyboard](./outputs/demos/figures/l_winpoint_4_37245_storyboard.png) | [View Attention](./outputs/demos/heatmaps/l_winpoint_4_37245_attention.png) | [Watch MP4 (68.3% Conf)](./outputs/demos/videos/l_winpoint_4_37245.mp4) |
 
+*Demo footage comes from the public Volleyball dataset (Ibrahim et al., 2016); copyright of the footage belongs to the original broadcasters and is shown for research demonstration.*
+
 ---
 
 ## Benchmark Results
@@ -309,7 +311,7 @@ volleyball-gar/
 │   ├── figures/                      # Confusion matrices & distribution plots
 │   ├── statistics/                   # JSON benchmark files & CSV stats
 │   └── demos/                        # Qualitative MP4 inference videos & storyboards
-│       ├── videos/                   # 8 full annotated MP4 match clips
+│       ├── videos/                   # 9 full annotated MP4 match clips
 │       ├── figures/                  # 16-frame temporal storyboards
 │       └── heatmaps/                 # Spatio-temporal player attention maps
 ├── scripts/                          # Training, extraction, evaluation, and benchmark scripts
@@ -347,7 +349,9 @@ source ml-env/bin/activate
 pip install -r requirements.txt
 ```
 
-### 2. Local Evaluation Verification (Requires Local Checkpoints & Features)
+### 2. Download Dataset & Local Evaluation Verification
+Download the Volleyball dataset from [github.com/mostafa-saad/deep-activity-rec](https://github.com/mostafa-saad/deep-activity-rec) and place the extracted match videos/annotations into `data/raw/volleyball/`.
+
 > [!NOTE]
 > **Reproducibility Scope:** Model checkpoints (`checkpoints/*.pth`) and extracted datasets/features (`data/`) are excluded from Git via `.gitignore` due to size. Therefore, the **90.73%** test accuracy cannot be reproduced from a fresh `git clone` alone without first obtaining or generating the required local files:
 > - `checkpoints/b8_team_hierarchical_lstm_best.pth`
@@ -373,6 +377,13 @@ python scripts/senior_latency_benchmarks.py
   author={Ibrahim, Mostafa S and Muralidharan, Srikanth and Deng, Zhiwei and Vahdat, Arash and Mori, Greg},
   booktitle={Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
   pages={1971--1980},
+  year={2016}
+}
+
+@article{ibrahim2016hierarchical_pami,
+  title={Hierarchical deep temporal models for group activity recognition},
+  author={Ibrahim, Mostafa S and Muralidharan, Srikanth and Deng, Zhiwei and Vahdat, Arash and Mori, Greg},
+  journal={arXiv preprint arXiv:1607.02643 (extended PAMI version)},
   year={2016}
 }
 ```

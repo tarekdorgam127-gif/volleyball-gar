@@ -5,7 +5,7 @@ Hierarchical Temporal GAR Model:
 Player-Level Temporal BiLSTM with Court-Aware Spatial Pooling.
 
 Usage:
-    /home/t-dorgam/ml-env/bin/python scripts/train_b5.py
+    python scripts/train_b5.py
 
 Outputs:
     checkpoints/b5_player_lstm_best.pth

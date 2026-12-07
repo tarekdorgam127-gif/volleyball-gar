@@ -7,7 +7,7 @@ Extends B1 ResNet-50 directly with an LSTM layer and classification head,
 eliminating the need for explicit offline feature extraction.
 
 Usage:
-    /home/t-dorgam/ml-env/bin/python scripts/train_b4_direct.py
+    python scripts/train_b4_direct.py
 
 Outputs:
     checkpoints/b4_direct_lstm_best.pth
