@@ -35,9 +35,9 @@ graph TD
 1. **B1 — ResNet-50 Fine-tuned on Keyframe Scene:**
    - Evaluated single-frame classification without temporal modeling. Reached **79.81% Test Accuracy** (Best Val: 76.70% at epoch 25 of 30). Strong on static events (e.g. `winpoint`), but frequently confused `spike` with `set` or `pass` due to lack of motion cues.
 2. **B3 — ResNet-50 Person Action Classifier + Spatial Pooling:**
-   - Fine-tuned on 56,327 cropped player bounding boxes. Part A achieved **82.35% Action Accuracy** on test crops. Part B/C applied Court-Aware Max/Mean pooling across players, pushing Group Activity Test Accuracy to **83.47%** (+3.66% over B1).
-3. **B4 — Scene-Level Temporal BiLSTM:**
-   - Bidirectional LSTM with temporal attention over 9 continuous frame features extracted from B1. Captured temporal flow of the ball and scene, reaching **82.65% Test Accuracy** (Best Val: 77.93%).
+   - Fine-tuned on 56,327 cropped player bounding boxes. Part A achieved **82.64% Action Accuracy** (balanced accuracy: **65.92%**) on test crops (`outputs/statistics/b3_part_a_results.json`). Part B/C applied Court-Aware Max/Mean pooling across players, pushing Group Activity Test Accuracy to **83.47%** (+3.66% over B1).
+3. **B4 — Scene-Level Temporal BiLSTM ($T=10$):**
+   - `B4SceneLSTM` (`scripts/train_b4.py`, `5.98M` params) over `10` continuous frame features extracted from B1 achieved **82.27% Test Accuracy** (Best Val: `77.70%`, `outputs/statistics/b4_results.json`). `B4-Direct` (`scripts/train_b4_direct.py`, `26.35M` total params with frozen backbone, `best_epoch=1`) achieved **82.65% Test Accuracy** (Best Val: `77.93%`, Macro F1: `0.8366`, `outputs/statistics/b4_direct_results.json`).
 4. **B5 — Player-Level Temporal BiLSTM + Court-Aware Pooling:**
    - Applied temporal BiLSTM directly to player tracklets across $T=9$ frames, followed by Court-Aware spatial pooling (Left vs Right). Captured individual player trajectories, achieving **84.82% Test Accuracy** (Best Val: 82.10%).
 5. **B7 — Hierarchical Deep Temporal BiLSTM (Global Spatial Pooling):**
@@ -59,8 +59,7 @@ graph TD
 </p>
 
 ### Scientific Observations on Model Capacity:
-- Across all baselines, training accuracy approaches $98\% - 100\%$ (e.g. B8 train acc reaches $100.0\%$, B7 reaches $99.9\%$, B1 reaches $98.0\%$).
-- This generalization gap ($100\%$ train vs $88.89\%$ val in B8) is standard when training deep recurrent models on moderate-sized video benchmarks ($2,152$ training clips).
+- On logged training histories (e.g., B7 reaches `99.95%` train accuracy vs `87.70%` val in `outputs/statistics/b7_results.json`), deep recurrent models saturate the `2,152` training clips. Note that `outputs/statistics/b8_results.json` has `history: []`, so B8's per-epoch training curve is not logged in JSON (`audit_fig3_train_val_curves.png` was generated prior to the `--eval_only` overwrite).
 - **Mitigation Techniques Deployed:**
   1. Label smoothing ($0.1$) on classification cross-entropy loss.
   2. Dropout ($0.5$) applied across input projections, recurrent states, and classifier heads.

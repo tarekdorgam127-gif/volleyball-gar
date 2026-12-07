@@ -19,7 +19,7 @@
 The **Volleyball Dataset** is the academic standard benchmark for multi-agent Group Activity Recognition (GAR). It consists of 55 professional volleyball matches recorded at 30 fps, segmented into 4,830 annotated video clips. Each clip is centered on an annotated keyframe, with 41 continuous video frames spanning ~1.3 seconds per rally snippet.
 
 ```mermaid
-pie title Official 3-Fold Split (4,830 Clips Total)
+pie title Official Video-Disjoint Split (4,830 Clips Total)
     "Train (2,152 clips)" : 44.55
     "Validation (1,341 clips)" : 27.76
     "Test (1,337 clips)" : 27.68
@@ -42,7 +42,7 @@ pie title Official 3-Fold Split (4,830 Clips Total)
 
 ## 2. Split Protocol & Leakage Prevention
 
-To ensure strict zero-leakage evaluation, clips from the same match video never appear across different splits. The official 3-fold split partitions the 55 videos as follows:
+To ensure strict zero-leakage evaluation, clips from the same match video never appear across different splits. The official video-disjoint train/val/test split partitions the 55 videos (`24/15/16`) as follows:
 
 | Split Name | Video Count | Video IDs Included | Clip Count | Percentage | Primary Purpose |
 | :--- | :---: | :--- | :---: | :---: | :--- |

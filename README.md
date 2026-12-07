@@ -102,16 +102,18 @@ Our model dynamically computes spatio-temporal attention across all 12 players o
 
 ## Benchmark Results
 
-Evaluated on the official 3-fold split (Train: 2,152 clips, Val: 1,341 clips, Test: 1,337 clips, zero match leakage):
+Evaluated on the official video-disjoint train/val/test split (Train: 2,152 clips / 24 videos, Val: 1,341 clips / 15 videos, Test: 1,337 clips / 16 videos, zero match leakage):
 
 | Model | Project Baseline (Inspired by Ibrahim et al. 2016) | Scope & Modality | $T$ | Val Acc | Test Acc | Macro F1 | Weighted F1 | Absolute Gain vs B1 |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **B1** | Baseline 1 | Static Full Scene (ResNet-50) | 1 | 76.70% | **79.81%** | 0.8034 | 0.7981 | — |
-| **B3** | Baseline 3 | Person Crops + Court-Aware Pool | 1 | 80.69% | **83.47%** | 0.8398 | 0.8351 | +3.66% |
-| **B4** | Baseline 4 | Scene-Level Temporal BiLSTM | 9 | 77.93% | **82.65%** | 0.8366 | 0.8265 | +2.84% |
+| **B1** | Baseline 1 | Static Full Scene (ResNet-50) | 1 | 76.70% | **79.81%** | — | — | — |
+| **B3** | Baseline 3 | Person Crops + Court-Aware Pool | 1 | 80.69% | **83.47%** | — | — | +3.66% |
+| **B4-Direct** | Baseline 4 (`train_b4_direct.py`, 26.35M params) | Direct ResNet-50 + Scene BiLSTM | 10 | 77.93% | **82.65%** | 0.8366 | 0.8265 | +2.84% |
 | **B5** | Baseline 5 | Player Temporal BiLSTM + Court Pool | 9 | 82.10% | **84.82%** | 0.8559 | 0.8485 | +5.01% |
 | **B7** | Baseline 7 | Hierarchical BiLSTM (Global Pool) | 16 | 87.70% | **89.45%** | 0.8951 | 0.8943 | +9.64% |
 | **B8** | **Baseline 8 (Ours)** | **Team-Wise Hierarchical BiLSTM** | **16** | **88.89%** | **90.73%** | **0.9107** | **0.9073** | **+10.92%** |
+
+*Note: Macro/Weighted F1 are omitted (`—`) for B1 and B3 because `b1_results.json` and `b3_results.json` do not include a `metrics` block. The offline-feature `B4` Scene BiLSTM (`scripts/train_b4.py`, 5.98M params, $T=10$) achieved **77.70%** Val / **82.27%** Test (`outputs/statistics/b4_results.json`), while `B4-Direct` (`scripts/train_b4_direct.py`, 26.35M total params, frozen backbone, `best_epoch=1`) achieved **82.65%** Test (`outputs/statistics/b4_direct_results.json`).*
 
 ### Multi-Seed Stability & Comparison Scope
 
@@ -152,9 +154,9 @@ Detailed structural diagrams illustrating the mathematical and engineering progr
 
 | Baseline Model | Accuracy & F1 | Architectural Strategy & Key Bottleneck Addressed | Architecture Card |
 | :--- | :---: | :--- | :---: |
-| **B1: Static Full Scene** | 79.81% / 0.7981 | Raw scene frame $\to$ ResNet-50 GAP $\to$ Linear Softmax | [View Diagram](./outputs/figures/arch_b1_static_scene.png) |
-| **B3: Person Crops + Court Pool** | 83.47% / 0.8351 | 12 Player Crops $\to$ 12x ResNet-50 $\to$ Net Boundary Max-Pool | [View Diagram](./outputs/figures/arch_b3_court_crops.png) |
-| **B4: Scene Temporal BiLSTM** | 82.65% / 0.8265 | $T=9$ Full Scene Frames $\to$ Scene BiLSTM Temporal Modeling | [View Diagram](./outputs/figures/arch_b4_temporal_scene.png) |
+| **B1: Static Full Scene** | 79.81% / — | Raw scene frame $\to$ ResNet-50 GAP $\to$ Linear Softmax | [View Diagram](./outputs/figures/arch_b1_static_scene.png) |
+| **B3: Person Crops + Court Pool** | 83.47% / — | 12 Player Crops $\to$ 12x ResNet-50 $\to$ Net Boundary Max-Pool | [View Diagram](./outputs/figures/arch_b3_court_crops.png) |
+| **B4: Scene Temporal BiLSTM** | 82.65% (`B4-Direct`) / 82.27% (`B4SceneLSTM`) | $T=10$ Full Scene Frames $\to$ Scene BiLSTM Temporal Modeling | [View Diagram](./outputs/figures/arch_b4_temporal_scene.png) |
 | **B5: Player BiLSTM + Court Pool** | 84.82% / 0.8485 | $T=9$ Player Tracklets $\to$ 12x Person BiLSTMs $\to$ Team Pool | [View Diagram](./outputs/figures/arch_b5_player_bilstm.png) |
 | **B7: Global Hierarchical BiLSTM** | 89.45% / 0.8943 | $T=16$ Player BiLSTMs $\to$ Global Max-Pool $\to$ Scene BiLSTM | [View Diagram](./outputs/figures/arch_b7_global_hierarchical.png) |
 | **B8: Team-Wise Hierarchical (Ours)** | **90.73%** / **0.9107** | **Court-Aware Net Partitioning + Balanced Projection & Residual Skip Fusion** | [View Diagram](./outputs/figures/arch_b8_teamwise_hierarchical.png) |
@@ -201,7 +203,7 @@ Benchmarked on **NVIDIA GeForce RTX 4050 Laptop GPU (6GB VRAM, TDP 75W)** using 
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **B1** | Full-Frame CNN | 1 | 23.52M | 90.05 MB | **3.56 ms** | 36.72 ms ($B=16$) | 269.5 MB | 435.7 frames/s | **435.7 clips/s** |
 | **B3** | Person-Crop CNN | 1 | 23.53M | 90.06 MB | **3.58 ms** | 78.93 ms ($B=32$) | 438.7 MB | 405.4 crops/s | **33.8 clips/s** |
-| **B4** | Scene BiLSTM | 9 | 5.98M | 22.81 MB | **1.49 ms** | 1.18 ms ($B=32$) | 79.5 MB | 27,164.7 seq/s | **27,164.7 clips/s** |
+| **B4** | Scene BiLSTM | 10 | 5.98M | 22.81 MB | **1.49 ms** | 1.18 ms ($B=32$) | 79.5 MB | 27,164.7 seq/s | **27,164.7 clips/s** |
 | **B5** | Player BiLSTM | 9 | 3.32M | 12.69 MB | **1.52 ms** | 27.12 ms ($B=32$) | 77.2 MB | 1,179.8 clips/s | **1,179.8 clips/s** |
 | **B7** | Global BiLSTM | 16 | 2.10M | 8.02 MB | **1.76 ms** | 36.77 ms ($B=32$) | 115.4 MB | 870.2 clips/s | **870.2 clips/s** |
 | **B8** | **Team BiLSTM (Ours)** | **16** | **2.89M** | **11.03 MB** | **2.21 ms** | **60.75 ms ($B=32$)** | **121.0 MB** | **526.7 clips/s** | **526.7 clips/s** |
@@ -219,7 +221,7 @@ Benchmarked on **NVIDIA GeForce RTX 4050 Laptop GPU (6GB VRAM, TDP 75W)** using 
 To maintain rigorous scientific standards and honest peer-review integrity:
 1. **Ground-Truth Bounding Box Tracking:** All benchmark accuracies (B1–B8) rely on ground-truth player tracklets from the Volleyball benchmark annotations. In a completely unconstrained raw video feed, detector errors (e.g. YOLO false negatives under player-on-player occlusion at the net) would introduce noise into upstream player features.
 2. **Absence of Sub-Pixel Ball Tracking:** The model infers team dynamics exclusively from 12-player visual appearances and court geometry. Fast, visually subtle interactions like `r_set` vs `r-pass` share similar crouching postures, leading to the remaining error rate (~34% of residual errors are set/pass confusion). Deterministic separation requires dedicated micro-ball tracking (detailed in [docs/FUTURE_VISION.md](./docs/FUTURE_VISION.md)).
-3. **Generalization Gap & Single Seed:** Baseline B8 reaches 100% training accuracy with 88.89% validation accuracy and 90.73% test accuracy on the official split. This generalization gap reflects expected capacity saturation on frozen ResNet-50 features under a single fixed seed (`seed=42`).
+3. **Generalization Gap & Single Seed:** Baseline B8 achieves 88.89% validation accuracy and 90.73% test accuracy on the official split under a single fixed seed (`seed=42`); per-epoch training history is not saved in `outputs/statistics/b8_results.json` (`history: []`).
 4. **Test-Set Error Analysis:** Error analysis on test clips (e.g., 1080p videos 44 & 45) informed design decisions; validation accuracy was used for model selection.
 
 ---

@@ -9,7 +9,7 @@
 - **Total Videos:** 55 professional volleyball matches.
 - **Total Annotated Clips:** 4,830 clips (each centered on an annotated keyframe, with continuous frames spanning $\pm 20$ frames).
 - **Total Player Crop Annotations:** 56,327 individual player bounding box annotations on keyframes.
-- **Official Evaluation Protocol:** 3-fold video-disjoint split (zero match or video leakage across splits):
+- **Official Evaluation Protocol:** Official video-disjoint train/val/test split (`24/15/16` videos; zero match or video leakage across splits):
   - **Train Split (24 videos):** `[1, 3, 6, 7, 10, 13, 15, 16, 18, 22, 23, 31, 32, 36, 38, 39, 40, 41, 42, 48, 50, 52, 53, 54]` — **2,152 clips** (44.6%)
   - **Validation Split (15 videos):** `[0, 2, 8, 12, 17, 19, 24, 26, 27, 28, 30, 33, 46, 49, 51]` — **1,341 clips** (27.8%)
   - **Test Split (16 videos):** `[4, 5, 9, 11, 14, 20, 21, 25, 29, 34, 35, 37, 43, 44, 45, 47]` — **1,337 clips** (27.7%)
@@ -51,9 +51,9 @@ Individual player poses and micro-actions annotated on the keyframe (total: 56,3
 
 | Model ID | Project Baseline (Inspired by Ibrahim et al. 2016) | Repository Script | Model Architecture Class | Scope & Input Modality | Test Acc | Macro F1 |
 | :--- | :--- | :--- | :--- | :--- | :---: | :---: |
-| **B1** | Baseline 1 | `scripts/train_b1.py` | `B1Classifier` | Fine-tuned ResNet-50 on Keyframe Full Frame ($1280 \times 720 \to 224 \times 224$) | **79.81%** | 0.8034 |
-| **B3** | Baseline 3 | `scripts/train_b3_part_a.py` & `scripts/run_b3_part_b_and_c.py` | `B3PersonClassifier` + Court Pooling | ResNet-50 Person Classifier on BBox Crops + Court-Aware Max/Mean Pool | **83.47%** | 0.8398 |
-| **B4** | Baseline 4 | `scripts/train_b4.py` / `scripts/train_b4_direct.py` | `B4SceneLSTM` / `B4DirectUnifiedLSTM` | Scene-Level Temporal BiLSTM on ResNet-50 GAP Features ($T=9$ frames) | **82.65%** | 0.8366 |
+| **B1** | Baseline 1 | `scripts/train_b1.py` | `B1Classifier` | Fine-tuned ResNet-50 on Keyframe Full Frame ($1280 \times 720 \to 224 \times 224$) | **79.81%** | — |
+| **B3** | Baseline 3 | `scripts/train_b3_part_a.py` & `scripts/run_b3_part_b_and_c.py` | `B3PersonClassifier` + Court Pooling | ResNet-50 Person Classifier on BBox Crops + Court-Aware Max/Mean Pool | **83.47%** | — |
+| **B4** | Baseline 4 | `scripts/train_b4.py` / `scripts/train_b4_direct.py` | `B4SceneLSTM` (5.98M) / `B4DirectUnifiedLSTM` (26.35M) | Scene-Level Temporal BiLSTM ($T=10$ frames) | **82.27%** / **82.65%** | — / 0.8366 |
 | **B5** | Baseline 5 | `scripts/train_b5.py` | `B5HierarchicalModel` | Person-Level Temporal BiLSTM + Court-Aware Spatial Pooling ($T=9$ tracklets) | **84.82%** | 0.8559 |
 | **B7** | Baseline 7 | `scripts/train_b7.py` | `B7HierarchicalModel` | Two-level Hierarchical BiLSTM (Person LSTM + Global Max/Mean Pool + Scene LSTM, $T=16$) | **89.45%** | 0.8951 |
 | **B8** | Baseline 8 (Proposed) | `scripts/train_b8.py` | `B8TeamHierarchicalModel` | Two-level Team-Wise Hierarchical BiLSTM (Person LSTM + Court-Aware Team Pool + Scene LSTM, $T=16$) | **90.73%** | **0.9107** |
