@@ -302,6 +302,10 @@ For details on the next research horizon, see [docs/FUTURE_VISION.md](./docs/FUT
 
 ```
 volleyball-gar/
+├── .gitignore                        # Excludes data/, checkpoints/*.pth, and local artifacts
+├── LICENSE                           # MIT License (code only)
+├── pyproject.toml                    # Package configuration and pytest settings
+├── requirements.txt                  # Pinned Python dependencies
 ├── docs/                             # Comprehensive Technical Dossiers
 │   ├── PROJECT_FACTS.md              # Technical single source of truth
 │   ├── BENCHMARKS.md                 # Detailed latency, VRAM, and E2E profiling
@@ -310,33 +314,77 @@ volleyball-gar/
 │   ├── ERROR_ANALYSIS.md             # The 5 root causes and mathematical remedies
 │   └── FUTURE_VISION.md              # Future roadmap (Transformers, ARG, Multi-Task)
 ├── outputs/
-│   ├── figures/                      # Confusion matrices & distribution plots
+│   ├── figures/                      # Confusion matrices, distribution plots & pipeline_parts/
+│   │   └── pipeline_parts/           # Intermediate court crops for architecture diagrams
 │   ├── statistics/                   # JSON benchmark files & CSV stats
 │   └── demos/                        # Qualitative MP4 inference videos & storyboards
 │       ├── videos/                   # 8 per-activity match clips + 1 stitched 6.0s hero rally clip (9 MP4s total)
 │       ├── figures/                  # 16-frame temporal storyboards
 │       └── heatmaps/                 # Spatio-temporal player attention maps
-├── scripts/                          # Training, extraction, evaluation, and benchmark scripts
+├── scripts/                          # 22 training, preparation, extraction, benchmark & figure scripts
+│   ├── prepare_b1_annotations.py     # Parse raw annotations into B1 train/val/test JSONs
+│   ├── prepare_b3_annotations.py     # Build B3 crop & clip annotations
+│   ├── prepare_b5_tracklets.py       # Build T=16 player tracklets with 1080p scaling
+│   ├── extract_player_crops.py       # Extract player bounding-box crops for B3
+│   ├── extract_b4_features.py        # Extract ResNet-50 scene features for B4
+│   ├── extract_b5_features.py        # Extract 2061-d player tracklet features for B5/B7/B8
 │   ├── train_b1.py                   # Train Baseline 1 (Static Scene)
-│   ├── train_b3_part_a.py            # Train Baseline 3 (Person Action Classifier)
+│   ├── train_b3_part_a.py            # Train Baseline 3 Part A (Person Action Classifier)
 │   ├── run_b3_part_b_and_c.py        # Evaluate Baseline 3 (Court-Aware Pooling)
-│   ├── train_b4.py                   # Train Baseline 4 (Scene BiLSTM)
-│   ├── train_b4_direct.py            # Train Baseline 4 (Unified Direct Scene BiLSTM)
+│   ├── train_b4.py                   # Train Baseline 4 (Scene BiLSTM on offline features)
+│   ├── train_b4_direct.py            # Train Baseline 4 (Direct Unified Scene BiLSTM)
 │   ├── train_b5.py                   # Train Baseline 5 (Player BiLSTM)
 │   ├── train_b7.py                   # Train Baseline 7 (Global Hierarchical BiLSTM)
 │   ├── train_b8.py                   # Train Baseline 8 (Team-Wise Hierarchical BiLSTM)
 │   ├── run_multi_seed_experiments.py # Multi-seed evaluation (seeds 42, 123, 456)
 │   ├── compare_baselines.py          # McNemar & video-level bootstrap comparison script
-│   └── senior_latency_benchmarks.py  # Standardized CUDA benchmark suite
-└── src/models/                       # PyTorch model definitions
-    ├── b1_classifier.py              # Baseline 1 ResNet-50 classifier
-    ├── b3_person_classifier.py       # Baseline 3 person action classifier
-    ├── b4_scene_lstm.py              # Baseline 4 scene BiLSTM
-    ├── b4_direct_lstm.py             # Baseline 4 direct unified LSTM
-    ├── b5_player_lstm.py             # Baseline 5 player BiLSTM
-    ├── b7_hierarchical_lstm.py       # Baseline 7 global hierarchical BiLSTM
-    └── b8_team_hierarchical_lstm.py  # Baseline 8 team-wise hierarchical BiLSTM
+│   ├── senior_latency_benchmarks.py  # Standardized CUDA benchmark suite
+│   ├── inspect_dataset.py            # Dataset EDA and distribution statistics
+│   ├── generate_all_baseline_architectures.py # Render B1-B8 architecture cards
+│   ├── generate_hero_infographic.py  # Render hero pipeline infographic
+│   ├── generate_paper_style_architecture.py   # Render paper-style B8 pipeline figure
+│   └── generate_readme_spike_demo.py # Render full-rally spike demo video & GIF
+├── src/
+│   ├── __init__.py                   # Package marker
+│   ├── data/                         # PyTorch Dataset classes (B1, B3, B4-Direct)
+│   └── models/                       # PyTorch model definitions
+│       ├── b1_classifier.py          # Baseline 1 ResNet-50 classifier
+│       ├── b3_person_classifier.py   # Baseline 3 person action classifier
+│       ├── b4_scene_lstm.py          # Baseline 4 scene BiLSTM
+│       ├── b4_direct_lstm.py         # Baseline 4 direct unified LSTM
+│       ├── b5_player_lstm.py         # Baseline 5 player BiLSTM
+│       ├── b7_hierarchical_lstm.py   # Baseline 7 global hierarchical BiLSTM
+│       └── b8_team_hierarchical_lstm.py # Baseline 8 team-wise hierarchical BiLSTM
+└── tests/
+    └── test_smoke.py                 # Pytest smoke tests for models and imports
 ```
+
+### Complete Scripts Reference (22 Scripts)
+
+| Script | Purpose |
+| :--- | :--- |
+| `scripts/inspect_dataset.py` | Compute dataset split, activity, and action distribution statistics |
+| `scripts/prepare_b1_annotations.py` | Parse raw Volleyball annotations into `b1_{train,val,test}.json` |
+| `scripts/prepare_b3_annotations.py` | Generate B3 player-crop and clip-level annotation JSONs |
+| `scripts/extract_player_crops.py` | Save cropped player bounding-box images for B3 training |
+| `scripts/train_b3_part_a.py` | Train ResNet-50 9-class person action classifier (`b3_person_action_best.pth`) |
+| `scripts/run_b3_part_b_and_c.py` | Evaluate B3 court-aware spatial pooling for group activity recognition |
+| `scripts/train_b1.py` | Train & evaluate Baseline 1 (static full-frame ResNet-50) |
+| `scripts/extract_b4_features.py` | Extract 10-frame ResNet-50 scene features for offline B4 |
+| `scripts/train_b4.py` | Train & evaluate Baseline 4 (offline-feature Scene BiLSTM, $T=10$) |
+| `scripts/train_b4_direct.py` | Train & evaluate Baseline 4 Direct (unified ResNet-50 + Scene BiLSTM, $T=10$) |
+| `scripts/prepare_b5_tracklets.py` | Build $T=16$ player tracklets with 1080p coordinate correction |
+| `scripts/extract_b5_features.py` | Extract 2,061-d player tracklet features using `b3_person_action_best.pth` |
+| `scripts/train_b5.py` | Train & evaluate Baseline 5 (Person BiLSTM + Court-Aware Pooling) |
+| `scripts/train_b7.py` | Train & evaluate Baseline 7 (Global Hierarchical BiLSTM, $T=16$) |
+| `scripts/train_b8.py` | Train & evaluate Baseline 8 (Team-Wise Hierarchical BiLSTM, $T=16$) |
+| `scripts/run_multi_seed_experiments.py` | Run B7 and B8 across seeds `42, 123, 456` for stability stats |
+| `scripts/compare_baselines.py` | Run McNemar & video-level bootstrap on saved per-clip predictions |
+| `scripts/senior_latency_benchmarks.py` | Profile model-only latency, VRAM, and throughput on CUDA/CPU |
+| `scripts/generate_all_baseline_architectures.py` | Generate architecture diagram cards for B1–B8 |
+| `scripts/generate_hero_infographic.py` | Generate hero pipeline infographic figure |
+| `scripts/generate_paper_style_architecture.py` | Generate paper-style B8 architecture pipeline figure |
+| `scripts/generate_readme_spike_demo.py` | Generate annotated full-rally spike MP4 & GIF demo |
 
 ---
 
@@ -351,19 +399,55 @@ source ml-env/bin/activate
 pip install -r requirements.txt
 ```
 
-### 2. Download Dataset & Local Evaluation Verification
-Download the Volleyball dataset from [github.com/mostafa-saad/deep-activity-rec](https://github.com/mostafa-saad/deep-activity-rec) and place the extracted match videos/annotations into `data/raw/volleyball/`.
-
+### 2. Local Evaluation Verification (Requires Local Checkpoints & Features)
 > [!NOTE]
 > **Reproducibility Scope:** Model checkpoints (`checkpoints/*.pth`) and extracted datasets/features (`data/`) are excluded from Git via `.gitignore` due to size. Therefore, the **90.73%** test accuracy cannot be reproduced from a fresh `git clone` alone without first obtaining or generating the required local files:
+> - `checkpoints/b3_person_action_best.pth` *(required if re-extracting B5/B8 features)*
 > - `checkpoints/b8_team_hierarchical_lstm_best.pth`
 > - `data/features/b5/b5_test.pt`
 
-Once those local files are in place, evaluate Baseline B8 on all 1,337 test clips:
+Once `checkpoints/b8_team_hierarchical_lstm_best.pth` and `data/features/b5/b5_test.pt` are in place, evaluate Baseline B8 on all 1,337 test clips:
 ```bash
 python scripts/train_b8.py --eval_only
 ```
 *Outputs **90.73% Test Accuracy** and **0.9107 Macro F1** from the saved `seed=42` checkpoint (`outputs/statistics/b8_results.json`).*
+
+### 3. Reproduce from scratch
+The repository at [github.com/mostafa-saad/deep-activity-rec](https://github.com/mostafa-saad/deep-activity-rec) hosts the benchmark code and annotation links; obtaining the official Volleyball video frames requires following the dataset's own request/download process. Place the extracted dataset in `data/raw/volleyball/` with the exact directory layout:
+- Frames: `data/raw/volleyball/videos/{vid}/{clip}/{frame}.jpg`
+- Tracking annotations: `data/raw/volleyball/tracking/{vid}/{clip}/{clip}.txt`
+
+Then run the pipeline in order:
+```bash
+# 1. Prepare B1 split annotations -> data/annotations/b1_{train,val,test}.json, b1_stats.json
+python scripts/prepare_b1_annotations.py
+
+# 2. Prepare B3 crop & clip annotations -> data/annotations/b3_crops_{train,val,test}.json, b3_clips_{train,val,test}.json
+python scripts/prepare_b3_annotations.py
+
+# 3. Train B3 Part A (Person Action Classifier) -> checkpoints/b3_person_action_best.pth
+python scripts/train_b3_part_a.py
+
+# 4. Build T=16 player tracklets -> data/annotations/b5_tracklets_{train,val,test}.json
+python scripts/prepare_b5_tracklets.py
+
+# 5. Extract 2061-d features (requires checkpoints/b3_person_action_best.pth) -> data/features/b5/b5_{train,val,test}.pt
+python scripts/extract_b5_features.py
+
+# 6. Train & evaluate Baseline B8 -> checkpoints/b8_team_hierarchical_lstm_best.pth
+python scripts/train_b8.py
+```
+
+Expected directory tree after running steps 1–6:
+```text
+data/
+├── raw/volleyball/{videos,tracking}/
+├── annotations/{b1_*,b3_*,b5_tracklets_*}.json
+└── features/b5/b5_{train,val,test}.pt
+checkpoints/
+├── b3_person_action_best.pth
+└── b8_team_hierarchical_lstm_best.pth
+```
 
 ### 3. Run Latency Benchmark Suite
 ```bash

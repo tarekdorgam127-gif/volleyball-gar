@@ -95,21 +95,8 @@ def main():
     print("  Preparing B1 Annotation Files")
     print("=" * 55)
 
-    # 1. Save fixed class mapping (shared across ALL baselines)
-    mapping = {
-        "activity_to_id": ACTIVITY_TO_ID,
-        "id_to_activity": {str(k): v for k, v in ID_TO_ACTIVITY.items()},
-        "num_classes"   : len(ACTIVITY_TO_ID),
-    }
-    mapping_path = os.path.join(out_dir, "class_mapping.json")
-    with open(mapping_path, "w") as f:
-        json.dump(mapping, f, indent=2)
-    print(f"\n[1/2] Saved class mapping → {mapping_path}")
-    for name, idx in ACTIVITY_TO_ID.items():
-        print(f"      {idx}: {name}")
-
-    # 2. Parse all annotation files
-    print("\n[2/2] Parsing annotation files across 55 videos ...")
+    # Parse all annotation files
+    print("\nParsing annotation files across 55 videos ...")
     records = parse_annotations()
 
     # 3. Validate keyframe paths and save JSON files
