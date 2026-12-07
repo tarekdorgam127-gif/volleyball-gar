@@ -109,7 +109,7 @@ Evaluated on the official video-disjoint train/val/test split (Train: 2,152 clip
 | **B1** | Baseline 1 | Static Full Scene (ResNet-50) | 1 | 76.70% | **79.81%** | — | — | — |
 | **B3** | Baseline 3 | Person Crops + Court-Aware Pool | 1 | 80.69% | **83.47%** | — | — | +3.66% |
 | **B4-Direct** | Baseline 4 (`train_b4_direct.py`, 26.35M params) | Direct ResNet-50 + Scene BiLSTM | 10 | 77.93% | **82.65%** | 0.8366 | 0.8265 | +2.84% |
-| **B5** | Baseline 5 | Player Temporal BiLSTM + Court Pool | 9 | 82.10% | **84.82%** | 0.8559 | 0.8485 | +5.01% |
+| **B5** | Baseline 5 | Player Temporal BiLSTM + Court Pool | 9 | 82.10% | **84.82%** | 0.8559 | 0.8480 | +5.01% |
 | **B7** | Baseline 7 | Hierarchical BiLSTM (Global Pool) | 16 | 87.70% | **89.45%** | 0.8951 | 0.8943 | +9.64% |
 | **B8** | **Baseline 8 (Ours)** | **Team-Wise Hierarchical BiLSTM** | **16** | **88.89%** | **90.73%** | **0.9107** | **0.9073** | **+10.92%** |
 
@@ -139,7 +139,7 @@ Test set was used descriptively; error analysis on test clips informed design de
 
 ```mermaid
 flowchart LR
-    B1["B1: Static Frame\n(79.81%)"] --> B4["B4: Scene BiLSTM\n(82.65%)"]
+    B1["B1: Static Frame\n(79.81%)"] --> B4["B4: Scene BiLSTM\n(82.27%)"]
     B3["B3: Person Crops\n(83.47%)"] --> B5["B5: Player BiLSTM\n(84.82%)"]
     B4 --> B7["B7: Global Hierarchical\n(89.45%)"]
     B5 --> B7
@@ -157,7 +157,7 @@ Detailed structural diagrams illustrating the mathematical and engineering progr
 | **B1: Static Full Scene** | 79.81% / — | Raw scene frame $\to$ ResNet-50 GAP $\to$ Linear Softmax | [View Diagram](./outputs/figures/arch_b1_static_scene.png) |
 | **B3: Person Crops + Court Pool** | 83.47% / — | 12 Player Crops $\to$ 12x ResNet-50 $\to$ Net Boundary Max-Pool | [View Diagram](./outputs/figures/arch_b3_court_crops.png) |
 | **B4: Scene Temporal BiLSTM** | 82.65% (`B4-Direct`) / 82.27% (`B4SceneLSTM`) | $T=10$ Full Scene Frames $\to$ Scene BiLSTM Temporal Modeling | [View Diagram](./outputs/figures/arch_b4_temporal_scene.png) |
-| **B5: Player BiLSTM + Court Pool** | 84.82% / 0.8485 | $T=9$ Player Tracklets $\to$ 12x Person BiLSTMs $\to$ Team Pool | [View Diagram](./outputs/figures/arch_b5_player_bilstm.png) |
+| **B5: Player BiLSTM + Court Pool** | 84.82% / 0.8480 | $T=9$ Player Tracklets $\to$ 12x Person BiLSTMs $\to$ Team Pool | [View Diagram](./outputs/figures/arch_b5_player_bilstm.png) |
 | **B7: Global Hierarchical BiLSTM** | 89.45% / 0.8943 | $T=16$ Player BiLSTMs $\to$ Global Max-Pool $\to$ Scene BiLSTM | [View Diagram](./outputs/figures/arch_b7_global_hierarchical.png) |
 | **B8: Team-Wise Hierarchical (Ours)** | **90.73%** / **0.9107** | **Court-Aware Net Partitioning + Balanced Projection & Residual Skip Fusion** | [View Diagram](./outputs/figures/arch_b8_teamwise_hierarchical.png) |
 
@@ -203,12 +203,12 @@ Benchmarked on **NVIDIA GeForce RTX 4050 Laptop GPU (6GB VRAM, TDP 75W)** using 
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **B1** | Full-Frame CNN | 1 | 23.52M | 90.05 MB | **3.56 ms** | 36.72 ms ($B=16$) | 269.5 MB | 435.7 frames/s | **435.7 clips/s** |
 | **B3** | Person-Crop CNN | 1 | 23.53M | 90.06 MB | **3.58 ms** | 78.93 ms ($B=32$) | 438.7 MB | 405.4 crops/s | **33.8 clips/s** |
-| **B4** | Scene BiLSTM | 10 | 5.98M | 22.81 MB | **1.49 ms** | 1.18 ms ($B=32$) | 79.5 MB | 27,164.7 seq/s | **27,164.7 clips/s** |
+| **B4** | Scene BiLSTM | 9* | 5.98M | 22.81 MB | **1.49 ms** | 1.18 ms ($B=32$) | 79.5 MB | 27,164.7 seq/s | **27,164.7 clips/s** |
 | **B5** | Player BiLSTM | 9 | 3.32M | 12.69 MB | **1.52 ms** | 27.12 ms ($B=32$) | 77.2 MB | 1,179.8 clips/s | **1,179.8 clips/s** |
 | **B7** | Global BiLSTM | 16 | 2.10M | 8.02 MB | **1.76 ms** | 36.77 ms ($B=32$) | 115.4 MB | 870.2 clips/s | **870.2 clips/s** |
 | **B8** | **Team BiLSTM (Ours)** | **16** | **2.89M** | **11.03 MB** | **2.21 ms** | **60.75 ms ($B=32$)** | **121.0 MB** | **526.7 clips/s** | **526.7 clips/s** |
 
-> **Throughput Normalization Notice:** 1 volleyball clip consists of 12 players over 16 frames. While B3 achieves $405.4\text{ crops/s}$, classifying a single clip requires 12 crop inferences ($12 \times 2.47\text{ ms} = 29.6\text{ ms}$), yielding $33.8\text{ clips/s}$. B8 processes pre-extracted clip representations at **$526.7\text{ clips/s}$** ($15.6\times$ faster).
+> **Throughput Normalization Notice:** 1 volleyball clip consists of 12 players over 16 frames. While B3 achieves $405.4\text{ crops/s}$, classifying a single clip requires 12 crop inferences ($12 \times 2.47\text{ ms} = 29.6\text{ ms}$), yielding $33.8\text{ clips/s}$. B8 processes pre-extracted clip representations at **$526.7\text{ clips/s}$** ($15.6\times$ faster). \*Note: `B4` latency in `outputs/statistics/senior_latency_benchmarks.json` was profiled at `T=9` (while `train_b4.py` / `train_b4_direct.py` train with `T=10`).
 
 ### Model-Only Latency vs. End-to-End Streaming Reality
 - **Model Inference (Feature-Ready):** Baseline B8 executes in **2.21 ms** ($\text{p}50$ at $B=1$) on pre-extracted feature tensors, scaling to **526.7 clips/s** offline throughput (measured on NVIDIA GeForce RTX 4050 Laptop GPU via `scripts/senior_latency_benchmarks.py` with `torch.cuda.synchronize()`).
@@ -425,24 +425,28 @@ python scripts/prepare_b1_annotations.py
 # 2. Prepare B3 crop & clip annotations -> data/annotations/b3_crops_{train,val,test}.json, b3_clips_{train,val,test}.json
 python scripts/prepare_b3_annotations.py
 
-# 3. Train B3 Part A (Person Action Classifier) -> checkpoints/b3_person_action_best.pth
+# 3. Extract player crops & cached crop JSONs -> data/processed/player_crops/{train,val,test}/, b3_crops_cached_{train,val,test}.json
+python scripts/extract_player_crops.py
+
+# 4. Train B3 Part A (Person Action Classifier) -> checkpoints/b3_person_action_best.pth
 python scripts/train_b3_part_a.py
 
-# 4. Build T=16 player tracklets -> data/annotations/b5_tracklets_{train,val,test}.json
+# 5. Build T=16 player tracklets -> data/annotations/b5_tracklets_{train,val,test}.json
 python scripts/prepare_b5_tracklets.py
 
-# 5. Extract 2061-d features (requires checkpoints/b3_person_action_best.pth) -> data/features/b5/b5_{train,val,test}.pt
+# 6. Extract 2061-d features (requires checkpoints/b3_person_action_best.pth) -> data/features/b5/b5_{train,val,test}.pt
 python scripts/extract_b5_features.py
 
-# 6. Train & evaluate Baseline B8 -> checkpoints/b8_team_hierarchical_lstm_best.pth
+# 7. Train & evaluate Baseline B8 -> checkpoints/b8_team_hierarchical_lstm_best.pth
 python scripts/train_b8.py
 ```
 
-Expected directory tree after running steps 1–6:
+Expected directory tree after running steps 1–7:
 ```text
 data/
 ├── raw/volleyball/{videos,tracking}/
 ├── annotations/{b1_*,b3_*,b5_tracklets_*}.json
+├── processed/player_crops/{train,val,test}/
 └── features/b5/b5_{train,val,test}.pt
 checkpoints/
 ├── b3_person_action_best.pth

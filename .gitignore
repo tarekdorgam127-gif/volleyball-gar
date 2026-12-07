@@ -10,8 +10,9 @@ venv/
 env/
 .env
 
-# Large datasets & heavy extracted features
-data/
+# Large datasets & heavy extracted features (root data/ only, keep src/data/)
+/data/
+!src/data/
 
 # Heavy model checkpoints (preserve code and outputs)
 checkpoints/*.pth

@@ -23,7 +23,7 @@ The table below details interactive single-sample latency ($\text{Batch}=1$), ba
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **B1** | ResNet-50 Full Frame (Keyframe Only) | 1 | $(B, 3, 224, 224)$ | 23,524,424 | 90.05 MB | **3.56 ms** | 3.71 ms | 36.72 ms ($B=16$) | 2.29 ms | 269.5 MB | 435.7 frames/s | **435.7 clips/s** |
 | **B3** | ResNet-50 Person Crop (Keyframe Players) | 1 | $(B, 3, 224, 224)$ | 23,526,473 | 90.06 MB | **3.58 ms** | 3.70 ms | 78.93 ms ($B=32$) | 2.47 ms | 438.7 MB | 405.4 crops/s | **33.8 clips/s** |
-| **B4** | Scene BiLSTM (Pre-extracted Feats) | 10 | $(B, 10, 2048)$ | 5,976,969 | 22.81 MB | **1.49 ms** | 3.69 ms | 1.18 ms ($B=32$) | 0.037 ms | 79.5 MB | 27,164.7 seq/s | **27,164.7 clips/s** |
+| **B4** | Scene BiLSTM (Pre-extracted Feats) | 9* | $(B, 9, 2048)$ | 5,976,969 | 22.81 MB | **1.49 ms** | 3.69 ms | 1.18 ms ($B=32$) | 0.037 ms | 79.5 MB | 27,164.7 seq/s | **27,164.7 clips/s** |
 | **B5** | Player BiLSTM + Court Pool ($T=9$) | 9 | $B \times (12, 9, 2061)$ | 3,323,299 | 12.69 MB | **1.52 ms** | 1.66 ms | 27.12 ms ($B=32$) | 0.85 ms | 77.2 MB | 1,179.8 clips/s | **1,179.8 clips/s** |
 | **B7** | Hierarchical BiLSTM Global ($T=16$) | 16 | $B \times (12, 16, 2061)$ | 2,097,258 | 8.02 MB | **1.76 ms** | 4.93 ms | 36.77 ms ($B=32$) | 1.15 ms | 115.4 MB | 870.2 clips/s | **870.2 clips/s** |
 | **B8** | **Team-Wise Hierarchical BiLSTM (Ours)** | 16 | $B \times (12, 16, 2061)$ | **2,886,762** | **11.03 MB** | **2.21 ms** | **4.75 ms** | **60.75 ms ($B=32$)** | **1.90 ms** | **121.0 MB** | **526.7 clips/s** | **526.7 clips/s** |
@@ -32,6 +32,7 @@ The table below details interactive single-sample latency ($\text{Batch}=1$), ba
 > **Resolution of the Amortization & Unit Distortion Issues:**
 > 1. **Batch=1 vs Amortized:** Dividing batch latency by 32 yields amortized latency ($1.90\text{ ms}$ for B8), but true single-clip interactive latency on a stream is **$2.21\text{ ms}$ ($\text{p}50$)**, with an ultra-tight spread ($\sigma = 0.92\text{ ms}$).
 > 2. **Crops/s vs Clips/s in B3:** A raw throughput of $405.4\text{ crops/s}$ for B3 might appear faster than B8 ($526.7\text{ clips/s}$), but because a single volleyball clip contains 12 players on court, classifying a single clip requires 12 crop inferences ($12 \times 2.47\text{ ms} \approx 29.6\text{ ms}$). Hence, B3's unified clip throughput is **$33.8\text{ clips/s}$**, proving that B8 is actually **$15.6\times$ faster per clip** when operating on pre-extracted tracklet representations.
+> 3. **B4 Temporal Window Note:** `B4` latency in `outputs/statistics/senior_latency_benchmarks.json` was profiled at `T=9` (`(B, 9, 2048)`), whereas `train_b4.py` and `train_b4_direct.py` train with `num_frames=10`.
 
 ---
 
