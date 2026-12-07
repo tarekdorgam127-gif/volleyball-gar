@@ -449,10 +449,11 @@ checkpoints/
 └── b8_team_hierarchical_lstm_best.pth
 ```
 
-### 3. Run Latency Benchmark Suite
+### 4. Run Latency Benchmark Suite
 ```bash
 python scripts/senior_latency_benchmarks.py
 ```
+*Writes to `outputs/statistics/senior_latency_benchmarks_local.json` by default (use `--out` to customize) so the recorded RTX 4050 results in `outputs/statistics/senior_latency_benchmarks.json` are not overwritten when running on CPU or another GPU.*
 
 ---
 

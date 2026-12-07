@@ -1,6 +1,8 @@
 # Volleyball Group Activity Recognition (GAR) Dependencies
-torch>=2.0.0
-torchvision>=0.15.0
+# For CUDA builds of PyTorch 2.5+, install with:
+#   pip install --extra-index-url https://download.pytorch.org/whl/cu124 -r requirements.txt
+torch>=2.5.0
+torchvision>=0.20.0
 numpy>=1.24.0
 scipy>=1.10.0
 pandas>=2.0.0
@@ -10,3 +12,4 @@ matplotlib>=3.7.0
 seaborn>=0.12.0
 scikit-learn>=1.2.0
 tqdm>=4.65.0
+pytest>=8.0.0

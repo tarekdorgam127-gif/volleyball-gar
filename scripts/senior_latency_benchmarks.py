@@ -8,6 +8,7 @@ import os
 import sys
 import time
 import json
+import argparse
 from pathlib import Path
 import numpy as np
 import torch
@@ -93,6 +94,15 @@ def benchmark_single_config(
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Standardized latency & VRAM benchmark suite")
+    parser.add_argument(
+        "--out",
+        type=str,
+        default="outputs/statistics/senior_latency_benchmarks_local.json",
+        help="Output JSON path (defaults to *_local.json so recorded RTX 4050 results are not overwritten)",
+    )
+    args = parser.parse_args()
+
     setup_env(42)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     gpu_name = torch.cuda.get_device_name(0) if device.type == "cuda" else "CPU"
@@ -255,7 +265,10 @@ def main():
         }
         print(f"  ✓ Batch=1: {res_b1['p50_ms']} ms (p50) | Batch={target_b}: {res_batched['p50_ms']} ms | Unified: {equiv_clip_throughput} clips/s")
 
-    out_file = PROJECT_ROOT / "outputs/statistics/senior_latency_benchmarks.json"
+    out_file = Path(args.out)
+    if not out_file.is_absolute():
+        out_file = PROJECT_ROOT / out_file
+    out_file.parent.mkdir(parents=True, exist_ok=True)
     with open(out_file, "w") as f:
         json.dump(all_results, f, indent=2)
     print(f"\n✅ Standardized benchmark dossier written to: {out_file}")
