@@ -94,9 +94,9 @@ Our model dynamically computes spatio-temporal attention across all 12 players o
 | **Right Pass (`r-pass`)** | [View Storyboard](./outputs/demos/figures/r-pass_4_133475_storyboard.png) | [View Attention](./outputs/demos/heatmaps/r-pass_4_133475_attention.png) | [Watch MP4 (56.5% Conf)](./outputs/demos/videos/r-pass_4_133475.mp4) |
 | **Left Pass (`l-pass`)** | [View Storyboard](./outputs/demos/figures/l-pass_4_133335_storyboard.png) | [View Attention](./outputs/demos/heatmaps/l-pass_4_133335_attention.png) | [Watch MP4 (87.1% Conf)](./outputs/demos/videos/l-pass_4_133335.mp4) |
 | **Right Winpoint (`r_winpoint`)** | [View Storyboard](./outputs/demos/figures/r_winpoint_4_41445_storyboard.png) | [View Attention](./outputs/demos/heatmaps/r_winpoint_4_41445_attention.png) | [Watch MP4 (91.2% Conf)](./outputs/demos/videos/r_winpoint_4_41445.mp4) |
-| **Left Winpoint (`l_winpoint`)** | [View Storyboard](./outputs/demos/figures/l_winpoint_4_37245_storyboard.png) | [View Attention](./outputs/demos/heatmaps/l_winpoint_4_37245_attention.png) | [Watch MP4 (68.3% Conf)](./outputs/demos/videos/l_winpoint_4_37245.mp4) |
+| **Left Winpoint (`l_winpoint`)** | [View Storyboard](./outputs/demos/figures/l_winpoint_4_37245_storyboard.png) | [View Attention](./outputs/demos/heatmaps/l_winpoint_4_37245_attention.png) | [Watch MP4 (Miss: pred `r_winpoint`, 68.3% Conf)](./outputs/demos/videos/l_winpoint_4_37245.mp4) |
 
-*Demo footage comes from the public Volleyball dataset (Ibrahim et al., 2016); copyright of the footage belongs to the original broadcasters and is shown for research demonstration.*
+*Demo footage comes from the public Volleyball dataset (Ibrahim et al., 2016). Media copyright belongs to the original broadcasters; shown for research demonstration only and not covered by the MIT license.*
 
 ---
 
@@ -313,7 +313,7 @@ volleyball-gar/
 │   ├── figures/                      # Confusion matrices & distribution plots
 │   ├── statistics/                   # JSON benchmark files & CSV stats
 │   └── demos/                        # Qualitative MP4 inference videos & storyboards
-│       ├── videos/                   # 9 full annotated MP4 match clips
+│       ├── videos/                   # 8 per-activity match clips + 1 stitched 6.0s hero rally clip (9 MP4s total)
 │       ├── figures/                  # 16-frame temporal storyboards
 │       └── heatmaps/                 # Spatio-temporal player attention maps
 ├── scripts/                          # Training, extraction, evaluation, and benchmark scripts
